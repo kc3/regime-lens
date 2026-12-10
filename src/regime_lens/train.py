@@ -15,7 +15,9 @@ from regime_lens.models.gpt import GPT, GPTConfig
 from regime_lens.utils import get_device, set_seed
 
 
-def lr_at(step: int, total: int, base: float, warmup: int) -> float:
+def lr_at(step: int, total: int, base: float, warmup: int, schedule: str = "cosine") -> float:
+    if schedule == "constant":
+        return base
     if step < warmup:
         return base * (step + 1) / warmup
     progress = (step - warmup) / max(1, total - warmup)
@@ -26,6 +28,15 @@ def batch(process, n: int, n_ctx: int, rng: np.random.Generator, device) -> tupl
     tokens, _ = process.sample(n, n_ctx + 1, rng)
     t = torch.from_numpy(tokens).to(device)
     return t[:, :-1], t[:, 1:]
+
+
+def make_optimizer(model: torch.nn.Module, tc: dict) -> torch.optim.Optimizer:
+    name = tc.get("optimizer", "adamw")
+    if name == "adamw":
+        return torch.optim.AdamW(model.parameters(), lr=tc["lr"], weight_decay=tc["weight_decay"])
+    if name == "sgd":
+        return torch.optim.SGD(model.parameters(), lr=tc["lr"], weight_decay=tc["weight_decay"])
+    raise ValueError(f"unknown optimizer {name!r}")
 
 
 def train(config_path: str | Path, overrides: dict | None = None) -> Path:
@@ -40,7 +51,8 @@ def train(config_path: str | Path, overrides: dict | None = None) -> Path:
     mcfg = GPTConfig(vocab_size=process.n_tokens, **cfg["model"])
     model = GPT(mcfg).to(device)
     tc = cfg["train"]
-    opt = torch.optim.AdamW(model.parameters(), lr=tc["lr"], weight_decay=tc["weight_decay"])
+    opt = make_optimizer(model, tc)
+    schedule = tc.get("schedule", "cosine")
 
     optimal = process.optimal_loss_by_position(mcfg.n_ctx + 1)[1:]
     optimal_mean = float(optimal.mean())
@@ -61,12 +73,13 @@ def train(config_path: str | Path, overrides: dict | None = None) -> Path:
     print(f"device={device} params={n_params:,} optimal_loss={optimal_mean:.4f} nats")
     for step in range(tc["steps"]):
         for g in opt.param_groups:
-            g["lr"] = lr_at(step, tc["steps"], tc["lr"], tc["warmup"])
+            g["lr"] = lr_at(step, tc["steps"], tc["lr"], tc.get("warmup", 0), schedule)
         x, y = batch(process, tc["batch_size"], mcfg.n_ctx, rng, device)
         loss = model.loss(x, y)
         opt.zero_grad(set_to_none=True)
         loss.backward()
-        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        if tc.get("grad_clip", 1.0):
+            torch.nn.utils.clip_grad_norm_(model.parameters(), tc.get("grad_clip", 1.0))
         opt.step()
 
         if step % tc["eval_every"] == 0 or step == tc["steps"] - 1:

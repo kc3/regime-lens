@@ -1,4 +1,7 @@
 # Phase 0 — reproduce Shai et al. (2024): Mess3 belief geometry in the residual stream.
+# Fast default: same architecture size as the paper but GELU, a single 64-dim head, and
+# AdamW with cosine decay for 20k steps (~13 min on 2 CPU cores). The paper's exact training
+# setup is in configs/phase0_paper.yaml.
 seed: 0
 output_dir: runs/phase0
 

@@ -1,16 +1,21 @@
 import json
 
 import numpy as np
+import pytest
 import torch
 import yaml
 
 from regime_lens.models.gpt import GPT, GPTConfig
 
 
-def test_model_is_causal():
+@pytest.mark.parametrize(
+    "extra",
+    [{"n_heads": 2}, {"n_heads": 1, "d_head": 4, "act_fn": "relu"}],  # default; paper-style
+)
+def test_model_is_causal(extra):
     """Changing a future token must not change earlier logits or residuals."""
     torch.manual_seed(0)
-    model = GPT(GPTConfig(n_ctx=8, d_model=16, n_layers=2, n_heads=2, d_mlp=32)).eval()
+    model = GPT(GPTConfig(n_ctx=8, d_model=16, n_layers=2, d_mlp=32, **extra)).eval()
     a = torch.randint(0, 3, (4, 8))
     b = a.clone()
     b[:, 5:] = (b[:, 5:] + 1) % 3
@@ -69,3 +74,12 @@ def test_end_to_end_smoke(tmp_path):
     json.loads((run / "probe_metrics.json").read_text())
     for p in make_all(run, tmp_path / "figs"):
         assert p.exists() and p.stat().st_size > 0
+
+
+def test_sgd_optimizer_and_constant_schedule():
+    from regime_lens.train import lr_at, make_optimizer
+
+    model = GPT(GPTConfig(n_ctx=4, d_model=8, n_layers=1, d_mlp=16))
+    opt = make_optimizer(model, {"optimizer": "sgd", "lr": 0.01, "weight_decay": 0.0})
+    assert isinstance(opt, torch.optim.SGD)
+    assert lr_at(500, 1000, 0.01, 0, "constant") == 0.01

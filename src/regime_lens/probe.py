@@ -70,6 +70,7 @@ class ProbeResult:
     metrics: dict
     pred_test: np.ndarray  # (n_test, L, S)
     alpha: float
+    model: object = None  # fitted sklearn pipeline
 
 
 def fit_probe(name, X, Y, train_idx, test_idx, alphas, min_pos=0) -> ProbeResult:
@@ -88,7 +89,18 @@ def fit_probe(name, X, Y, train_idx, test_idx, alphas, min_pos=0) -> ProbeResult
         else float("nan")
         for t in range(L)
     ]
-    return ProbeResult(name, m, pred, float(probe[-1].alpha_))
+    return ProbeResult(name, m, pred, float(probe[-1].alpha_), probe)
+
+
+@torch.no_grad()
+def predict_enumerated(model: GPT, probe, tokens: np.ndarray, batch_size: int = 4096) -> np.ndarray:
+    """Apply a fitted concat-layer probe to many sequences without holding all activations."""
+    out = []
+    for i in range(0, len(tokens), batch_size):
+        acts = collect_residuals(model, tokens[i : i + batch_size])["concat"]
+        b, L, D = acts.shape
+        out.append(probe.predict(acts.reshape(-1, D)).reshape(b, L, -1).astype(np.float32))
+    return np.concatenate(out)
 
 
 @torch.no_grad()
@@ -198,6 +210,16 @@ def run_probe(config_path: str | Path, run_dir: str | Path | None = None) -> dic
     kl = exact_kl_to_optimal(model, process)
     print(f"exact KL(optimal || model) = {kl['kl_mean']:.5f} nats/token")
 
+    # Dense view for the figure: every possible input sequence the probe was not fitted on.
+    # (The paper's Figure 5 likewise plots the full set of reachable belief states.)
+    enum_tokens, _, enum_beliefs = process.enumerate_sequences(L)
+    seen = {t.tobytes() for t in tokens[train_idx]}
+    held_out = np.array([t.tobytes() not in seen for t in enum_tokens])
+    enum_tokens, enum_beliefs = enum_tokens[held_out], enum_beliefs[held_out]
+    enum_pred = predict_enumerated(model, results["concat"].model, enum_tokens)
+    enum_pred_random = predict_enumerated(rand_model, rand.model, enum_tokens)
+    print(f"dense held-out view: {held_out.sum():,} of {len(held_out):,} sequences")
+
     best = max((r for k, r in results.items()), key=lambda r: r.metrics["r2"])
     summary = {
         "probes": {k: {**r.metrics, "alpha": r.alpha} for k, r in results.items()},
@@ -220,5 +242,8 @@ def run_probe(config_path: str | Path, run_dir: str | Path | None = None) -> dic
         pred_concat=results["concat"].pred_test,
         pred_random=rand.pred_test,
         best_name=best.name,
+        enum_beliefs=enum_beliefs.astype(np.float32),
+        enum_pred_concat=enum_pred,
+        enum_pred_random=enum_pred_random,
     )
     return summary

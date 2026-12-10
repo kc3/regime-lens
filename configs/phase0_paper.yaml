@@ -1,0 +1,40 @@
+# Phase 0, paper-faithful training setup — Shai et al. (2024), Appendix A.6:
+# ReLU MLPs, 1 head of dimension 8 per layer, SGD (lr 0.01, no weight decay), batch 64,
+# 1,000,000 training steps on freshly sampled sequences. No schedule, warmup or gradient
+# clipping is described in the paper, so none is used here.
+# Long run: intended for a GPU. configs/phase0.yaml is the fast default (AdamW, 20k steps).
+seed: 0
+output_dir: runs/phase0_paper
+
+process:
+  name: mess3
+  x: 0.05
+  alpha: 0.85
+
+model:
+  n_ctx: 10
+  d_model: 64
+  n_layers: 4
+  n_heads: 1
+  d_head: 8
+  d_mlp: 256
+  act_fn: relu
+
+train:
+  optimizer: sgd
+  schedule: constant
+  steps: 1000000
+  batch_size: 64
+  lr: 0.01
+  weight_decay: 0.0
+  warmup: 0
+  grad_clip: 0
+  eval_every: 20000
+  val_size: 4096
+
+probe:
+  n_seq: 20000
+  test_frac: 0.25
+  min_position: 0
+  markov_orders: [1, 2, 3]
+  alphas: [0.0001, 0.001, 0.01, 0.1, 1.0, 10.0]

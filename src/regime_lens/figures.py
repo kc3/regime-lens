@@ -28,32 +28,33 @@ def _triangle(ax) -> None:
 
 
 def _scatter(ax, eta_xy, colors, title) -> None:
-    ax.scatter(eta_xy[:, 0], eta_xy[:, 1], c=colors, s=0.3, lw=0, rasterized=True)
+    ax.scatter(eta_xy[:, 0], eta_xy[:, 1], c=colors, s=0.15, lw=0, rasterized=True)
     _triangle(ax)
     ax.set_title(title, fontsize=10)
 
 
-def belief_geometry(run_dir: Path, out: Path, min_position: int = 3) -> None:
+def belief_geometry(run_dir: Path, out: Path, min_position: int = 0) -> None:
     d = np.load(run_dir / "probe_predictions.npz")
-    true = d["beliefs_test"][:, min_position:].reshape(-1, 3)
+    if "enum_beliefs" in d:  # dense: every input sequence the probe was not fitted on
+        true, concat, rand = d["enum_beliefs"], d["enum_pred_concat"], d["enum_pred_random"]
+        subtitle = f"all {len(true):,} length-{true.shape[1]} sequences not used to fit the probe"
+    else:
+        true, concat, rand = d["beliefs_test"], d["pred_concat"], d["pred_random"]
+        subtitle = f"{len(true):,} held-out sampled sequences"
+    true = true[:, min_position:].reshape(-1, 3)
     colors = np.clip(true, 0, 1)
     panels = [
         (true, "Ground truth: Bayesian belief states"),
         (
-            d["pred_concat"][:, min_position:].reshape(-1, 3),
+            concat[:, min_position:].reshape(-1, 3),
             "Transformer residual stream\n(linear probe, all layers)",
         ),
-        (
-            d["pred_random"][:, min_position:].reshape(-1, 3),
-            "Control: untrained network\n(same probe)",
-        ),
+        (rand[:, min_position:].reshape(-1, 3), "Control: untrained network\n(same probe)"),
     ]
     fig, axes = plt.subplots(1, 3, figsize=(13, 4.6))
     for ax, (eta, title) in zip(axes, panels, strict=True):
         _scatter(ax, to_simplex_xy(eta), colors, title)
-    fig.suptitle(
-        "Mess3 belief geometry (held-out sequences, colour = true belief as RGB)", fontsize=11
-    )
+    fig.suptitle(f"Mess3 belief geometry ({subtitle}; colour = true belief as RGB)", fontsize=11)
     fig.tight_layout()
     fig.savefig(out, dpi=200)
     plt.close(fig)

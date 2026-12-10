@@ -16,6 +16,8 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
+ACTIVATIONS = {"gelu": nn.GELU, "relu": nn.ReLU}
+
 
 @dataclass
 class GPTConfig:
@@ -25,7 +27,16 @@ class GPTConfig:
     n_layers: int = 4
     n_heads: int = 1
     d_mlp: int = 256
+    d_head: int | None = None  # defaults to d_model // n_heads
+    act_fn: str = "gelu"  # "gelu" or "relu"
     layer_norm: bool = True
+
+    def __post_init__(self) -> None:
+        if self.d_head is None:
+            assert self.d_model % self.n_heads == 0
+            self.d_head = self.d_model // self.n_heads
+        if self.act_fn not in ACTIVATIONS:
+            raise ValueError(f"act_fn must be one of {sorted(ACTIVATIONS)}")
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -34,21 +45,21 @@ class GPTConfig:
 class Attention(nn.Module):
     def __init__(self, cfg: GPTConfig):
         super().__init__()
-        assert cfg.d_model % cfg.n_heads == 0
         self.n_heads = cfg.n_heads
-        self.d_head = cfg.d_model // cfg.n_heads
-        self.qkv = nn.Linear(cfg.d_model, 3 * cfg.d_model)
-        self.out = nn.Linear(cfg.d_model, cfg.d_model)
+        self.d_head = cfg.d_head
+        self.d_attn = cfg.n_heads * cfg.d_head
+        self.qkv = nn.Linear(cfg.d_model, 3 * self.d_attn)
+        self.out = nn.Linear(self.d_attn, cfg.d_model)
         mask = torch.tril(torch.ones(cfg.n_ctx, cfg.n_ctx, dtype=torch.bool))
         self.register_buffer("mask", mask, persistent=False)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         B, L, D = x.shape
-        q, k, v = self.qkv(x).split(D, dim=-1)
+        q, k, v = self.qkv(x).split(self.d_attn, dim=-1)
         q, k, v = (t.view(B, L, self.n_heads, self.d_head).transpose(1, 2) for t in (q, k, v))
         att = (q @ k.transpose(-2, -1)) / math.sqrt(self.d_head)
         att = att.masked_fill(~self.mask[:L, :L], float("-inf")).softmax(dim=-1)
-        y = (att @ v).transpose(1, 2).reshape(B, L, D)
+        y = (att @ v).transpose(1, 2).reshape(B, L, self.d_attn)
         return self.out(y)
 
 
@@ -59,7 +70,9 @@ class Block(nn.Module):
         self.ln1, self.ln2 = norm(cfg.d_model), norm(cfg.d_model)
         self.attn = Attention(cfg)
         self.mlp = nn.Sequential(
-            nn.Linear(cfg.d_model, cfg.d_mlp), nn.GELU(), nn.Linear(cfg.d_mlp, cfg.d_model)
+            nn.Linear(cfg.d_model, cfg.d_mlp),
+            ACTIVATIONS[cfg.act_fn](),
+            nn.Linear(cfg.d_mlp, cfg.d_model),
         )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:

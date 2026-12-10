@@ -24,7 +24,11 @@ Design, hypotheses and references: [`docs/DESIGN.md`](docs/DESIGN.md).
 transition matrices in Shai et al., Appendix A.3. The model is a 4-layer decoder-only transformer
 (d_model = 64, 1 head, d_mlp = 256, context 10, 201k parameters) trained for 20k steps on freshly
 sampled sequences. Probes are ridge regressions from residual-stream activations to the exact
-belief state, evaluated on 5,000 held-out sequences.
+belief state; metrics are computed on 5,000 held-out sequences.
+
+Training differs from the paper's setup (Appendix A.6: ReLU, one 8-dimensional head per layer,
+SGD at lr 0.01, batch 64, 10⁶ steps). This run uses GELU, one 64-dimensional head and AdamW with
+cosine decay for 2 × 10⁴ steps. The paper's setup is provided as `configs/phase0_paper.yaml`.
 
 **Predictive optimality.** Expected KL(Bayes-optimal ‖ model) = **1.6 × 10⁻⁴ nats/token**,
 computed exactly over all 3¹⁰ input sequences.
@@ -44,7 +48,7 @@ already accounts for 99.0% of belief variance. The reported discriminating metri
 beyond-window R² (see [Method](#method)). The trained network linearly encodes 93–98% of the
 belief variance that a 3-token window misses; the untrained network encodes none of it.
 
-![Belief geometry: ground truth, trained-network probe, untrained-network probe](report/figures/phase0/belief_geometry.png)
+![Belief geometry over all 53,171 length-10 sequences not used to fit the probe: ground truth, trained-network probe, untrained-network probe](report/figures/phase0/belief_geometry.png)
 
 ![Probe R² and beyond-window R² by layer, trained vs. untrained](report/figures/phase0/probe_r2_by_layer.png)
 
@@ -96,6 +100,7 @@ Requires Python ≥ 3.11 and [uv](https://docs.astral.sh/uv/). A GPU is optional
 uv sync
 make test                 # unit tests and end-to-end smoke run (~20 s, CPU)
 make reproduce-phase0     # train, probe and regenerate figures (~13 min on 2 CPU cores)
+make reproduce-phase0-paper  # paper training setup: 10⁶ SGD steps (~4 h on 2 CPU cores; GPU recommended)
 ```
 
 The CLI exposes each stage separately. Config values can be overridden with `--set`:
