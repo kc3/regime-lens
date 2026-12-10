@@ -100,7 +100,7 @@ Requires Python ≥ 3.11 and [uv](https://docs.astral.sh/uv/). A GPU is optional
 uv sync
 make test                 # unit tests and end-to-end smoke run (~20 s, CPU)
 make reproduce-phase0     # train, probe and regenerate figures (~13 min on 2 CPU cores)
-make reproduce-phase0-paper  # paper training setup: 10⁶ SGD steps (~4 h on 2 CPU cores; GPU recommended)
+make reproduce-phase0-paper  # paper training setup: 10⁶ SGD steps (~35 min on a laptop GPU; ~4 h on CPU)
 ```
 
 The CLI exposes each stage separately. Config values can be overridden with `--set`:

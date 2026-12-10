@@ -2,7 +2,7 @@
 # ReLU MLPs, 1 head of dimension 8 per layer, SGD (lr 0.01, no weight decay), batch 64,
 # 1,000,000 training steps on freshly sampled sequences. No schedule, warmup or gradient
 # clipping is described in the paper, so none is used here.
-# Long run: intended for a GPU. configs/phase0.yaml is the fast default (AdamW, 20k steps).
+# Long run: intended for a GPU (~35 min with compile on an RTX 500 Ada laptop GPU). configs/phase0.yaml is the fast default (AdamW, 20k steps).
 seed: 0
 output_dir: runs/phase0_paper
 
@@ -30,7 +30,7 @@ train:
   warmup: 0
   grad_clip: 0
   eval_every: 20000
-  compile: null           # set to reduce-overhead on a GPU to cut kernel-launch overhead
+  compile: reduce-overhead  # CUDA graphs; ~2 ms/step vs ~9.5 eager on an RTX 500 Ada (ignored on CPU)
   val_size: 4096
 
 probe:

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import time
 from pathlib import Path
 
@@ -54,7 +55,11 @@ def train(config_path: str | Path, overrides: dict | None = None) -> Path:
     opt = make_optimizer(model, tc)
     # Optional torch.compile. For small models the step is dominated by kernel-launch overhead;
     # "reduce-overhead" also captures CUDA graphs, which removes most of it on a GPU.
-    compile_mode = tc.get("compile")
+    # Only applied on CUDA: on CPU it adds ~30 s of warm-up and no speedup.
+    compile_mode = tc.get("compile") if device.type == "cuda" else None
+    if compile_mode:
+        # Keep Triton's current FP-fusion default explicitly (silences a deprecation warning).
+        os.environ.setdefault("TRITON_DEFAULT_FP_FUSION", "1")
     step_model = torch.compile(model, mode=compile_mode) if compile_mode else model
     schedule = tc.get("schedule", "cosine")
 
