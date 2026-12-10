@@ -33,7 +33,7 @@ H4 is allowed to fail. "The transformer learned nothing the HMM didn't already h
 ## 3. Non-goals
 
 - No trading signals, backtests or alpha claims.
-- No large-model work (production-LLM in-context probing is a stretch goal only; see §10).
+- No large-model work (production-LLM in-context probing is a stretch goal only; see §9).
 
 ## 4. Background (the math you need)
 
@@ -55,7 +55,7 @@ T⁽ᵇ⁾ = A · diag(E[:, b])
 
 ## 5. Phases
 
-### Phase 0 — Reproduce Mess3 (≈1 day)
+### Phase 0 — Reproduce Mess3
 
 - Implement Mess3 with the paper's (x, α) parameters (check the appendices of Shai et al. 2024 and Piotrowski et al. 2025).
 - Model: small GPT. Piotrowski et al. use d_model = 64, d_ff = 256, 1–2 heads; start there with 4 layers.
@@ -63,7 +63,7 @@ T⁽ᵇ⁾ = A · diag(E[:, b])
 - Probe every layer plus a concatenation of all layers. Plot the projected activations next to the ground-truth simplex, coloured by belief (RGB = η).
 - **Exit criterion:** the fractal is visibly recovered and held-out R² ≥ 0.9.
 
-### Phase 1 — Synthetic regime switching (≈3 days)
+### Phase 1 — Synthetic regime switching
 
 - Generator: 3-regime Gaussian HMM, with parameters loosely taken from an HMM fitted to S&P 500 daily returns (so the synthetic world is realistic). Sticky transitions (diagonal ≈ 0.97–0.995).
 - Tokenizer: B ∈ {5, 7, 9} quantile bins fitted on the training data. Ablate B.
@@ -76,7 +76,7 @@ T⁽ᵇ⁾ = A · diag(E[:, b])
 - **Architecture ablation:** train an LSTM of matched size. Riechers et al. 2025 report the same geometry across RNNs, LSTMs and transformers, so this is a cheap replication.
 - **Causal test (H3):** add δ·W⁺(η_target − η_current) to the residual stream at the best layer, then compare the model's next-token distribution with the theoretical η_target T⁽ˣ⁾ 𝟙. Report the KL divergence as a function of δ.
 
-### Phase 2 — Real market data (≈4 days)
+### Phase 2 — Real market data
 
 **Data:** daily adjusted log returns, 1993–present. A single series (~8k points) is far too little for a transformer, so:
 
@@ -138,17 +138,7 @@ regime-lens/
 
 **Reproducibility:** fixed seeds, pinned `uv.lock`, one `make reproduce-phase{0,1,2}` target per phase, and data snapshot hashes recorded in the report.
 
-## 8. Timeline (≈2 weeks)
-
-| Days | Work |
-|---|---|
-| 1 | Repo scaffold, Mess3 generator + filter + tests |
-| 2 | Phase 0 train + probe; reproduce the fractal figure |
-| 3–5 | Phase 1: regime generator, tokenizer, controls, LSTM ablation, causal test |
-| 6–9 | Phase 2: data pipeline, sim-to-real training, baselines, H4 test, event study |
-| 10 | Report, interactive page, README story |
-
-## 9. Risks and mitigations
+## 8. Risks and mitigations
 
 | Risk | Mitigation |
 |---|---|
@@ -156,15 +146,15 @@ regime-lens/
 | Regime label switching between HMM fits | Sort regimes by σ; report permutation-invariant metrics |
 | Look-ahead leakage (tokenizer, HMM fit, normalization) | Fit everything on train only; a CI test asserts this |
 | Probe succeeds trivially (n-gram structure) | Markov-order controls and the causal test are required, not optional |
-| Scope creep into LLM-scale probing | Fenced off as a stretch goal (§10) |
+| Scope creep into LLM-scale probing | Fenced off as a stretch goal (§9) |
 
-## 10. Stretch goals
+## 9. Stretch goals
 
 - **LLM in-context version:** prompt an open model (e.g. Gemma or Llama) with tokenized return sequences and probe for the regime posterior, following Balcells et al. 2026 and Dai et al. 2025.
 - **Factored processes:** a volatility regime × trend regime product process, to test whether the model learns orthogonal subspaces (Shai et al. 2026).
 - **Regime-change ICL:** compare with the theory in Dudley et al. 2026.
 
-## 11. Reading list (2024–2026)
+## 10. Reading list (2024–2026)
 
 **Core (read in this order)**
 
