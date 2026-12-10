@@ -52,6 +52,10 @@ def train(config_path: str | Path, overrides: dict | None = None) -> Path:
     model = GPT(mcfg).to(device)
     tc = cfg["train"]
     opt = make_optimizer(model, tc)
+    # Optional torch.compile. For small models the step is dominated by kernel-launch overhead;
+    # "reduce-overhead" also captures CUDA graphs, which removes most of it on a GPU.
+    compile_mode = tc.get("compile")
+    step_model = torch.compile(model, mode=compile_mode) if compile_mode else model
     schedule = tc.get("schedule", "cosine")
 
     optimal = process.optimal_loss_by_position(mcfg.n_ctx + 1)[1:]
@@ -75,7 +79,10 @@ def train(config_path: str | Path, overrides: dict | None = None) -> Path:
         for g in opt.param_groups:
             g["lr"] = lr_at(step, tc["steps"], tc["lr"], tc.get("warmup", 0), schedule)
         x, y = batch(process, tc["batch_size"], mcfg.n_ctx, rng, device)
-        loss = model.loss(x, y)
+        logits, _ = step_model(x)
+        loss = torch.nn.functional.cross_entropy(
+            logits.reshape(-1, logits.shape[-1]), y.reshape(-1)
+        )
         opt.zero_grad(set_to_none=True)
         loss.backward()
         if tc.get("grad_clip", 1.0):
@@ -97,7 +104,8 @@ def train(config_path: str | Path, overrides: dict | None = None) -> Path:
             )
             print(
                 f"step {step:6d}  train {loss.item():.4f}  val {val:.4f}  "
-                f"gap vs Bayes on same seqs {val - bayes_val:+.5f}  ({time.time() - t0:.0f}s)"
+                f"gap vs Bayes on same seqs {val - bayes_val:+.5f}  ({time.time() - t0:.0f}s, "
+                f"{(time.time() - t0) / (step + 1) * 1000:.1f} ms/step)"
             )
 
     model.eval()

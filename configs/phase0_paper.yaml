@@ -30,6 +30,7 @@ train:
   warmup: 0
   grad_clip: 0
   eval_every: 20000
+  compile: null           # set to reduce-overhead on a GPU to cut kernel-launch overhead
   val_size: 4096
 
 probe:
