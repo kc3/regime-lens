@@ -1,0 +1,201 @@
+# Regime Lens — Design Doc
+
+**Do small transformers learn market-regime beliefs, and can we read them out?**
+
+Status: Phase 0 complete · Dec 2026
+Data: synthetic processes and public market data only
+
+---
+
+## 1. Summary
+
+Computational mechanics predicts that a next-token predictor trained on data from a hidden Markov model (HMM) must track the *belief state*, the posterior over hidden states given the history. Recent work shows transformers linearly embed this belief geometry in their residual stream.
+
+Regime Lens tests that claim in three escalating settings:
+
+1. **Reproduce** the Mess3 result (toy HMM, fractal belief geometry).
+2. **Transfer** to a synthetic regime-switching return process with exact ground-truth beliefs.
+3. **Apply** to real market returns, where there is no ground truth, and compare against a fitted HMM and observable future volatility.
+
+The deliverable is a public repo, a reproducible report, and an interactive page that shows the model's regime belief moving through 2008 and 2020 on a probability simplex.
+
+## 2. Hypotheses
+
+| ID | Hypothesis | Falsified if |
+|---|---|---|
+| H1 | Mess3: residual stream linearly encodes the belief simplex | Held-out probe R² < 0.9, or no better than random-init control |
+| H2 | Synthetic regimes: residual stream linearly encodes the exact 3-regime posterior | Probe beats the n-gram (Markov-order) belief control by < 0.05 R² |
+| H3 | The encoding is **causal**, not just decodable | Steering along the belief direction does not shift next-token distribution as the update equations predict |
+| H4 | Real data: readout tracks the fitted-HMM posterior and carries information about future realized volatility | Readout adds no predictive power for 20-day forward realized vol beyond the HMM posterior |
+
+H4 is allowed to fail. "The transformer learned nothing the HMM didn't already have" is a valid, publishable result if it's tested rigorously.
+
+## 3. Non-goals
+
+- No trading signals, backtests or alpha claims.
+- No large-model work (production-LLM in-context probing is a stretch goal only; see §10).
+
+## 4. Background (the math you need)
+
+**Edge-emitting HMM.** Hidden states S, tokens X, and for each token x a substochastic matrix T⁽ˣ⁾ with T⁽ˣ⁾ᵢⱼ = P(next state j, emit x | state i). Σₓ T⁽ˣ⁾ is row-stochastic.
+
+**Belief update (forward filter).** With belief η as a row vector:
+
+η′ = η T⁽ˣ⁾ / (η T⁽ˣ⁾ 𝟙)
+
+**Mixed-state presentation (MSP).** The set of all reachable η is the belief geometry. For Mess3 it's a fractal inside the 2-simplex. An optimal predictor must distinguish every point in it, because next-token probabilities are linear in η: P(x | η) = η T⁽ˣ⁾ 𝟙.
+
+**Prediction being tested.** There exists an affine map W such that W·h_t ≈ η_t, where h_t is the residual-stream activation at position t (one layer, or several layers concatenated).
+
+**Regime model for returns.** K = 3 regimes (calm, volatile, crisis) with a Markov transition matrix A. Regime k emits returns r ~ N(μₖ, σₖ²). Returns are tokenized into B quantile bins, so each regime gets a discrete emission vector Eₖ,ᵦ = P(bin b | regime k). This defines an *exact* discrete HMM over tokens:
+
+T⁽ᵇ⁾ = A · diag(E[:, b])
+
+> **Key design point:** compute ground-truth beliefs from the *tokenized* sequence, not the continuous returns. The model only ever sees tokens, so that's the optimal belief it could possibly hold.
+
+## 5. Phases
+
+### Phase 0 — Reproduce Mess3 (≈1 day)
+
+- Implement Mess3 with the paper's (x, α) parameters (check the appendices of Shai et al. 2024 and Piotrowski et al. 2025).
+- Model: small GPT. Piotrowski et al. use d_model = 64, d_ff = 256, 1–2 heads; start there with 4 layers.
+- Train on next-token cross-entropy until loss is within ~1% of the process entropy rate (computed analytically from the MSP).
+- Probe every layer plus a concatenation of all layers. Plot the projected activations next to the ground-truth simplex, coloured by belief (RGB = η).
+- **Exit criterion:** the fractal is visibly recovered and held-out R² ≥ 0.9.
+
+### Phase 1 — Synthetic regime switching (≈3 days)
+
+- Generator: 3-regime Gaussian HMM, with parameters loosely taken from an HMM fitted to S&P 500 daily returns (so the synthetic world is realistic). Sticky transitions (diagonal ≈ 0.97–0.995).
+- Tokenizer: B ∈ {5, 7, 9} quantile bins fitted on the training data. Ablate B.
+- Context length: 128–256 tokens. Regimes persist for weeks, so short contexts can't identify them.
+- Ground truth: exact token-level forward filter (§4).
+- **Controls (essential):**
+  - *Random-init network*: same architecture, untrained.
+  - *Markov-order-n belief*: the posterior computed from only the last n tokens (n = 1, 2, 5, 10). If the probe fits these as well as the full belief, the model is acting as an n-gram rather than a belief tracker.
+  - *Shuffled-target control*: probe trained on permuted beliefs.
+- **Architecture ablation:** train an LSTM of matched size. Riechers et al. 2025 report the same geometry across RNNs, LSTMs and transformers, so this is a cheap replication.
+- **Causal test (H3):** add δ·W⁺(η_target − η_current) to the residual stream at the best layer, then compare the model's next-token distribution with the theoretical η_target T⁽ˣ⁾ 𝟙. Report the KL divergence as a function of δ.
+
+### Phase 2 — Real market data (≈4 days)
+
+**Data:** daily adjusted log returns, 1993–present. A single series (~8k points) is far too little for a transformer, so:
+
+1. **Pool across assets:** ~50 liquid tickers (SPY, sector ETFs, major international index ETFs, TLT, GLD). Each asset gets its own tokenizer (per-asset quantiles), so tokens mean "relative move size" and are comparable.
+2. **Sim-to-real pretraining:** pretrain on Phase 1 synthetic data generated from HMMs fitted to each asset, then continue training on the pooled real data.
+
+**Split by time, never randomly:** train ≤ 2014, validation 2015–2018, test 2019–present (includes March 2020 and 2022).
+
+**Baselines:**
+- `hmmlearn` GaussianHMM (3 states) fitted on the training period, filtered (not smoothed) posterior on test. Note: compare against filtered, since smoothed uses future data.
+- Same HMM run on *tokenized* returns (a fair comparison with the transformer).
+- GARCH(1,1) for the volatility-forecast comparison.
+
+**Evaluations:**
+- Next-token NLL on the test period: transformer vs. token-HMM.
+- Probe the transformer's residual stream for the HMM's filtered posterior and report R². Labels are aligned up to permutation (sort regimes by σ).
+- **H4 test:** predict 20-day forward realized vol from (a) the HMM posterior, (b) the transformer readout, (c) both. Report out-of-sample R² and a Diebold–Mariano test of (c) vs (a).
+- Event study: belief trajectories through Sep–Dec 2008 and Feb–Apr 2020. Measure how many days the crisis-regime posterior takes to exceed 0.5, compared with the HMM.
+
+## 6. Probing methodology
+
+- **Activations:** collect `resid_post` at every layer and position via the model's own residual-stream cache (`GPT.forward(..., cache=True)`). *Implementation note: a small plain-PyTorch GPT replaced TransformerLens so every probed activation is explicit and CI stays light.*
+- **Probe:** ridge regression from activations to η (K-dim, simplex-constrained post hoc by clipping and renormalizing). Choose λ by validation.
+- **Metrics:** R², RMSE, and mean KL(η_true ‖ η_probe).
+- **Positions:** discard the first ~10 positions when reporting headline numbers. Beliefs haven't synchronized yet there, and including them inflates the variance explained by trivial structure. Report the full curve over positions separately.
+- **Pitfall to guard against:** a simplex-shaped point cloud is not proof of belief encoding, because features can tile a simplex without the mixture coordinates being predictive (Levinson 2026). The Markov-order control and the causal test (H3) are the defence against this.
+
+## 7. System design
+
+```
+regime-lens/
+  src/regime_lens/
+    processes/      # mess3.py, regime_hmm.py — generators + exact belief filters
+    tokenize.py     # quantile binning, per-asset tokenizers
+    models/         # gpt.py (plain PyTorch, residual cache + interventions), lstm.py
+    train.py        # YAML config–driven training loop
+    probe.py        # activation capture, ridge probes, controls
+    steer.py        # causal interventions (H3)
+    baselines/      # hmm_baseline.py, garch.py
+    data/           # market data download + caching (parquet)
+  configs/          # phase0.yaml, phase1_*.yaml, phase2.yaml
+  notebooks/        # analysis + figures only; no logic
+  tests/
+  report/           # generated figures + REPORT.md
+  web/              # static interactive page (simplex animation)
+```
+
+**Stack:** Python 3.11+, uv, PyTorch, scikit-learn, hmmlearn, arch (GARCH), numpy/pandas, matplotlib/plotly, YAML configs. Experiment tracking via JSON metrics per run (W&B optional later).
+
+**Compute:** models are tiny (<5M parameters). Phase 0–1 run on a laptop GPU or Colab. Use one spot `g5.xlarge` in a dedicated AWS account only if sweeps are needed, with a hard budget alarm at $25.
+
+**Deployment:** static site (S3 + CloudFront) on the public AWS account, with a plotly animation of the belief trajectory on the simplex, a date slider, and toggles for transformer vs. HMM. No backend; all outputs are precomputed.
+
+**Tests (CI with GitHub Actions):**
+- The belief filter matches a brute-force Bayes computation on short sequences.
+- Simulated sequences have empirical token frequencies matching the stationary distribution.
+- Tokenizer round-trip and no look-ahead (quantiles fitted on train only).
+- Smoke run: 50 training steps plus a probe on a tiny config, finishing in under 2 minutes on CPU.
+
+**Reproducibility:** fixed seeds, pinned `uv.lock`, one `make reproduce-phase{0,1,2}` target per phase, and data snapshot hashes recorded in the report.
+
+## 8. Timeline (≈2 weeks)
+
+| Days | Work |
+|---|---|
+| 1 | Repo scaffold, Mess3 generator + filter + tests |
+| 2 | Phase 0 train + probe; reproduce the fractal figure |
+| 3–5 | Phase 1: regime generator, tokenizer, controls, LSTM ablation, causal test |
+| 6–9 | Phase 2: data pipeline, sim-to-real training, baselines, H4 test, event study |
+| 10 | Report, interactive page, README story |
+
+## 9. Risks and mitigations
+
+| Risk | Mitigation |
+|---|---|
+| Real data too small or noisy for the transformer to beat the HMM | Expected outcome; the rigour of the comparison is the result. Pooling + sim-to-real gives it a fair chance |
+| Regime label switching between HMM fits | Sort regimes by σ; report permutation-invariant metrics |
+| Look-ahead leakage (tokenizer, HMM fit, normalization) | Fit everything on train only; a CI test asserts this |
+| Probe succeeds trivially (n-gram structure) | Markov-order controls and the causal test are required, not optional |
+| Scope creep into LLM-scale probing | Fenced off as a stretch goal (§10) |
+
+## 10. Stretch goals
+
+- **LLM in-context version:** prompt an open model (e.g. Gemma or Llama) with tokenized return sequences and probe for the regime posterior, following Balcells et al. 2026 and Dai et al. 2025.
+- **Factored processes:** a volatility regime × trend regime product process, to test whether the model learns orthogonal subspaces (Shai et al. 2026).
+- **Regime-change ICL:** compare with the theory in Dudley et al. 2026.
+
+## 11. Reading list (2024–2026)
+
+**Core (read in this order)**
+
+1. Shai, Marzen, Teixeira, Gietelink Oldenziel, Riechers — *Transformers Represent Belief State Geometry in their Residual Stream*. NeurIPS 2024. https://arxiv.org/abs/2405.15943
+2. Piotrowski, Riechers, Filan, Shai — *Constrained Belief Updates Explain Geometric Structures in Transformer Representations*. ICML 2025. https://arxiv.org/abs/2502.01954
+3. Riechers, Elliott, Shai — *Neural Networks Leverage Nominally Quantum and Post-Quantum Representations*. 2025. https://arxiv.org/abs/2507.07432
+4. Balcells, Lee, Rastogi, Riechers, Shai, Poncini — *Large Language Models Develop Belief State Geometry In-Context*. NeurIPS 2026. https://arxiv.org/abs/2609.17376
+
+**Extensions**
+
+5. Shai et al. — *Transformers Learn Factored Representations*. 2026. https://arxiv.org/abs/2602.02385
+6. Dai, Gao, Sattar, Dean, Sun — *Pre-trained Large Language Models Learn Hidden Markov Models In-context*. NeurIPS 2025. https://arxiv.org/abs/2506.07298
+7. Dai, Gao, Sattar, Sun, Dean — *Extracting Algorithms in Pre-trained LLMs: A Case on Hidden Markov Models*. 2026. https://arxiv.org/abs/2607.22646
+8. Sarfati, Bigelow, Wurgaft, Merullo, Geiger, Lewis, McGrath, Lubana — *The Shape of Beliefs: Geometry, Dynamics, and Interventions along Representation Manifolds of Language Models' Posteriors*. 2026. https://arxiv.org/abs/2602.02315
+9. Bigelow et al. — *Stories in Space: In-Context Learning Trajectories in Conceptual Belief Space*. 2026. https://arxiv.org/abs/2605.12412
+10. Levinson — *Finding Belief Geometries with Sparse Autoencoders*. 2026. https://arxiv.org/abs/2604.02685 (cautionary: tiling artifacts vs. real belief encoding)
+
+**Adjacent (ICL, regimes, architecture)**
+
+11. Dudley, Bi, Liu, Oymak — *In-Context Learning Under Regime Change*. ICML 2026. https://arxiv.org/abs/2604.16988
+12. Edelman, Edelman, Goel, Malach, Tsilivis — *The Evolution of Statistical Induction Heads: In-Context Learning Markov Chains*. 2024. https://arxiv.org/abs/2402.11004
+13. *Distinct Mechanisms Underlying In-Context Learning in Transformers*. 2026. https://arxiv.org/abs/2604.12151
+14. Hu et al. — *The Belief State Transformer*. ICLR 2025. https://arxiv.org/abs/2410.23506 (code: https://github.com/microsoft/BST)
+15. Ansari et al. — *Chronos: Learning the Language of Time Series*. 2024. https://arxiv.org/abs/2403.07815 (tokenizing real-valued series)
+
+**Blog / talks**
+
+- Simplex progress report (July 2025): https://www.lesswrong.com/posts/fhkurwqhjZopx8DKK/simplex-progress-report-july-2025
+
+**Classical background (pre-2024, for the theory)**
+
+- Shalizi & Crutchfield (2001), *Computational Mechanics: Pattern and Prediction, Structure and Simplicity*
+- Marzen & Crutchfield (2017), source of the Mess3 process
+- Hamilton (1989), *A New Approach to the Economic Analysis of Nonstationary Time Series and the Business Cycle* (Markov-switching models)

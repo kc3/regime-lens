@@ -1,0 +1,31 @@
+# Phase 0 — reproduce Shai et al. (2024): Mess3 belief geometry in the residual stream.
+seed: 0
+output_dir: runs/phase0
+
+process:
+  name: mess3
+  x: 0.05
+  alpha: 0.85
+
+model:
+  n_ctx: 10
+  d_model: 64
+  n_layers: 4
+  n_heads: 1
+  d_mlp: 256
+
+train:
+  steps: 20000
+  batch_size: 256
+  lr: 0.001
+  weight_decay: 0.0
+  warmup: 500
+  eval_every: 1000
+  val_size: 4096
+
+probe:
+  n_seq: 20000          # sequences sampled for activation collection
+  test_frac: 0.25       # held-out fraction (split by sequence)
+  min_position: 0       # report headline metrics from this position on
+  markov_orders: [1, 2, 3]
+  alphas: [0.0001, 0.001, 0.01, 0.1, 1.0, 10.0]

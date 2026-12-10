@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Install (CPU-only torch keeps CI fast)
+        run: |
+          uv sync --locked
+          uv pip install --reinstall torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Lint
+        run: |
+          uv run --no-sync ruff check src tests
+          uv run --no-sync ruff format --check src tests
+      - name: Tests (includes an end-to-end train + probe smoke run)
+        run: uv run --no-sync pytest -q
