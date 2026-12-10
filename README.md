@@ -54,8 +54,32 @@ belief variance that a 3-token window misses; the untrained network encodes none
 
 ![Validation gap to the Bayes filter during training; exact KL by context position](report/figures/phase0/training.png)
 
-Full metrics: [`report/train_metrics.json`](report/train_metrics.json),
-[`report/probe_metrics.json`](report/probe_metrics.json).
+Full metrics: [`report/phase0/`](report/phase0/).
+
+### Training setup comparison
+
+The same evaluation was run on a model trained with the paper's setup
+(`configs/phase0_paper.yaml`: ReLU, one 8-dimensional head per layer, SGD at lr 0.01, batch 64,
+10⁶ steps). Beyond-window R² (3 tokens), held-out sequences:
+
+| Representation | Fast setup (AdamW, 2 × 10⁴ steps) | Paper setup (SGD, 10⁶ steps) |
+|---|---|---|
+| block0 | 0.866 | 0.648 |
+| block1 | 0.905 | 0.835 |
+| block2 | 0.907 | 0.886 |
+| block3 (final) | 0.928 | 0.927 |
+| All layers concatenated | 0.976 | 0.991 |
+| Untrained network, all layers | −0.30 | −0.93 |
+| Exact KL(Bayes-optimal ‖ model), nats/token | 1.6 × 10⁻⁴ | 1.4 × 10⁻⁴ |
+
+Both setups reach near-optimal prediction and the same final-layer decoding. With the paper
+setup, the concatenated probe leaves 0.9% of beyond-window belief variance unexplained versus
+2.4%. The gain comes from earlier layers carrying more complementary information, consistent
+with Shai et al., Section 3.3. Each setup was trained with a single seed, so differences of this
+size are indicative rather than established.
+
+Figures: [`report/figures/phase0_paper/`](report/figures/phase0_paper/). Metrics:
+[`report/phase0_paper/`](report/phase0_paper/).
 
 ## Method
 
@@ -87,7 +111,7 @@ src/regime_lens/
   figures.py          Report figures
   cli.py              Command-line entry point
 configs/              Experiment configurations (YAML)
-report/               Committed metrics and figures
+report/               Committed metrics and figures, one directory per run
 tests/                Unit tests and an end-to-end smoke test
 docs/DESIGN.md        Design document
 ```
