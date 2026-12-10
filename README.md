@@ -1,105 +1,131 @@
 # Regime Lens
 
-**Do small transformers learn market-regime beliefs, and can we read them out?**
+[![CI](https://github.com/kc3/regime-lens/actions/workflows/ci.yml/badge.svg)](https://github.com/kc3/regime-lens/actions/workflows/ci.yml)
 
-Computational mechanics predicts that a next-token predictor trained on data from a hidden
-Markov model must track the *belief state*: the posterior over hidden states given the history.
-[Shai et al. (NeurIPS 2024)](https://arxiv.org/abs/2405.15943) showed transformers embed this
-belief geometry linearly in their residual stream. This project reproduces that result with
-stricter controls, then asks whether it carries over to market regimes, where the classical
-answer is a regime-switching HMM.
+Regime Lens measures whether small transformers trained on next-token prediction represent the
+Bayesian belief state of the hidden Markov process that generated their data, and whether that
+result extends to regime-switching models of market returns. It builds on
+[Shai et al. (NeurIPS 2024)](https://arxiv.org/abs/2405.15943), adding stricter controls and
+exact optimality measures, with a causal test planned for Phase 1.
 
-Full design, hypotheses and reading list: [`docs/DESIGN.md`](docs/DESIGN.md).
+Design, hypotheses and references: [`docs/DESIGN.md`](docs/DESIGN.md).
 
-| Phase | Question | Status |
+## Status
+
+| Phase | Scope | Status |
 |---|---|---|
-| 0 | Reproduce Mess3 belief geometry | ✅ Done |
-| 1 | Synthetic regime-switching returns with exact ground-truth beliefs | Next |
-| 2 | Real market returns vs. a fitted HMM and GARCH | Planned |
+| 0 | Mess3 process: reproduce belief-state geometry in the residual stream | Complete |
+| 1 | Synthetic 3-regime return process with exact beliefs; causal steering test | Not started |
+| 2 | Daily returns for ~50 liquid ETFs; comparison with fitted HMM and GARCH baselines | Not started |
 
-## Phase 0 result: the fractal is in the residual stream
+## Phase 0 results
 
-![Belief geometry](report/figures/phase0/belief_geometry.png)
+**Setup.** Mess3 process (Marzen & Crutchfield, 2017) with x = 0.05, α = 0.85, which matches the
+transition matrices in Shai et al., Appendix A.3. The model is a 4-layer decoder-only transformer
+(d_model = 64, 1 head, d_mlp = 256, context 10, 201k parameters) trained for 20k steps on freshly
+sampled sequences. Probes are ridge regressions from residual-stream activations to the exact
+belief state, evaluated on 5,000 held-out sequences.
 
-A 4-layer, 200k-parameter transformer trained on the Mess3 process reaches the Bayes-optimal
-predictor to within an **exact KL of 1.6 × 10⁻⁴ nats/token**, computed by enumerating all
-3¹⁰ sequences. A linear probe on the concatenated residual stream recovers the fractal belief
-geometry on held-out sequences. The same probe on an untrained network produces only a blur.
+**Predictive optimality.** Expected KL(Bayes-optimal ‖ model) = **1.6 × 10⁻⁴ nats/token**,
+computed exactly over all 3¹⁰ input sequences.
 
-### Why plain R² isn't enough
+**Belief-state decoding.**
 
-On Mess3, plain R² hits a ceiling. The belief implied by only the **last 3 tokens** already
-explains 99.0% of belief variance, and an *untrained* network scores R² = 0.987. A headline
-like "R² = 0.9998" therefore says little on its own.
-
-The metric that separates the models is **beyond-window R²**: the share of the belief variance
-that a short token window *misses* which the probe recovers.
-
-![Probe R² by layer](report/figures/phase0/probe_r2_by_layer.png)
-
-| Representation | Plain R² | Beyond-3-token-window R² |
+| Representation | R² | Beyond-window R² (3 tokens) |
 |---|---|---|
-| 3-token window (no model) | 0.990 | 0 by definition |
-| Untrained network, all layers | 0.987 | **−0.30** (worse than the window) |
-| Trained, final layer only | 0.999 | **0.93** |
-| Trained, all layers concatenated | 0.9998 | **0.98** |
-| Shuffled-target control | 0.009 | — |
+| Belief from last 3 tokens only (no model) | 0.990 | 0 (by definition) |
+| Untrained network, all layers concatenated | 0.987 | −0.30 |
+| Trained network, final layer | 0.999 | 0.93 |
+| Trained network, all layers concatenated | 0.9998 | 0.98 |
+| Shuffled-target probe | 0.009 | n/a |
 
-The trained network represents belief information that depends on more than the last few
-tokens, and it is linearly decodable. The untrained network's high plain R² comes from random
-features of the last couple of tokens.
+Plain R² does not separate trained from untrained networks on this process: a 3-token window
+already accounts for 99.0% of belief variance. The reported discriminating metric is
+beyond-window R² (see [Method](#method)). The trained network linearly encodes 93–98% of the
+belief variance that a 3-token window misses; the untrained network encodes none of it.
 
-![Training](report/figures/phase0/training.png)
+![Belief geometry: ground truth, trained-network probe, untrained-network probe](report/figures/phase0/belief_geometry.png)
 
-Validation loss is reported as a **paired gap**: the model and the Bayes filter scored on the
-same sequences. Comparing against the population optimum instead lets sampling noise push the
-model "below optimal", an easy artefact to fall for.
+![Probe R² and beyond-window R² by layer, trained vs. untrained](report/figures/phase0/probe_r2_by_layer.png)
 
-## Reproduce
+![Validation gap to the Bayes filter during training; exact KL by context position](report/figures/phase0/training.png)
 
-Requires [uv](https://docs.astral.sh/uv/).
+Full metrics: [`report/train_metrics.json`](report/train_metrics.json),
+[`report/probe_metrics.json`](report/probe_metrics.json).
 
-```bash
-uv sync
-make test               # unit tests + an end-to-end smoke run (~20 s on CPU)
-make reproduce-phase0   # train + probe + figures (~13 min on 2 CPU cores, faster on a GPU)
-```
+## Method
 
-Results are deterministic for a given seed and hardware. Metrics land in `runs/phase0/`, and
-the committed copies are in `report/`.
+- **Ground truth.** Belief states come from the exact forward filter of the generating HMM.
+  Tests check the filter against brute-force summation over hidden-state paths.
+- **Optimality.** Optimal loss and KL to the Bayes-optimal predictor are computed by enumerating
+  every input sequence, not by sampling. Validation loss is reported as a paired gap: model loss
+  minus Bayes-filter loss on the same sequences.
+- **Probes.** Standardised ridge regression from each layer's residual stream, and from all
+  layers concatenated, to the belief vector. The regularisation strength is chosen by
+  cross-validation. Train and test sets are split by sequence.
+- **Controls.** Each probe is reported alongside (a) the same probe on an untrained network of
+  identical architecture, (b) a probe fitted to shuffled targets and (c) the belief computed from
+  only the last *n* tokens (n = 1, 2, 3).
+- **Beyond-window R².** 1 − Σ‖η − η̂‖² / Σ‖η − η⁽ⁿ⁾‖², where η is the true belief, η̂ the probe
+  output and η⁽ⁿ⁾ the belief from the last *n* tokens. It is scored only at positions with more
+  than *n* tokens of context.
 
-> **GPU note:** on Linux/WSL, the default PyPI `torch` wheel includes CUDA. On native Windows,
-> install a CUDA build with
-> `uv pip install torch --index-url https://download.pytorch.org/whl/cu126` after `uv sync`.
-
-## Layout
+## Repository structure
 
 ```
 src/regime_lens/
-  processes/   hmm.py (generic edge-emitting HMM, exact belief filter, enumeration,
-               n-token window control) · mess3.py
-  models/      gpt.py — small plain-PyTorch GPT with a residual-stream cache and
-               intervention hooks (for the Phase 1 causal test)
-  train.py     next-token training with paired-gap validation
-  probe.py     ridge probes per layer + random-init, shuffled and window controls,
-               beyond-window R², exact KL to Bayes-optimal
-  figures.py   report figures
-configs/       one YAML per experiment
-tests/         belief filter vs. brute-force Bayes, sampler statistics, causal masking,
-               end-to-end smoke run
+  processes/hmm.py    Edge-emitting HMM: sampling, exact belief filter, sequence enumeration,
+                      optimal loss by position, n-token-window beliefs
+  processes/mess3.py  Mess3 process
+  models/gpt.py       Decoder-only transformer with residual-stream cache and intervention hooks
+  train.py            Training loop with paired-gap validation
+  probe.py            Probes, controls, beyond-window R², exact KL to Bayes-optimal
+  figures.py          Report figures
+  cli.py              Command-line entry point
+configs/              Experiment configurations (YAML)
+report/               Committed metrics and figures
+tests/                Unit tests and an end-to-end smoke test
+docs/DESIGN.md        Design document
 ```
 
-## Design choices
+## Usage
 
-- **Exact ground truth, exact optimality.** Beliefs come from the forward filter, which is
-  checked against brute-force summation over hidden paths. Optimal loss and KL are computed by
-  enumeration, not sampling.
-- **Controls before claims.** Every probe is reported next to an untrained network, a
-  shuffled-target probe and an n-token-window baseline. This guards against the
-  "simplex-shaped point cloud" illusion
-  ([Levinson 2026](https://arxiv.org/abs/2604.02685)).
-- **Plain PyTorch model.** No TransformerLens dependency: every probed activation is visible
-  in ~100 lines.
+Requires Python ≥ 3.11 and [uv](https://docs.astral.sh/uv/). A GPU is optional; Phase 0 runs on CPU.
+
+```bash
+uv sync
+make test                 # unit tests and end-to-end smoke run (~20 s, CPU)
+make reproduce-phase0     # train, probe and regenerate figures (~13 min on 2 CPU cores)
+```
+
+The CLI exposes each stage separately. Config values can be overridden with `--set`:
+
+```bash
+uv run regime-lens train   --config configs/phase0.yaml [--set train.steps=5000]
+uv run regime-lens probe   --config configs/phase0.yaml
+uv run regime-lens figures --config configs/phase0.yaml --out report/figures/phase0
+```
+
+Run outputs (checkpoint, metrics, probe predictions) are written to `runs/<experiment>/`, which
+is not tracked. Results are deterministic for a fixed seed and hardware.
+
+On native Windows, the PyPI `torch` wheel is CPU-only. For CUDA, run
+`uv pip install torch --index-url https://download.pytorch.org/whl/cu126` after `uv sync`.
+
+## Testing
+
+`pytest` covers the belief filter (against brute-force Bayes), sampler statistics, sequence
+enumeration, n-token-window beliefs, causal masking, interventions, and an end-to-end
+train → probe → figures run. CI runs `ruff` and the full test suite on every push and pull request.
+
+## References
+
+- Shai et al., *Transformers Represent Belief State Geometry in their Residual Stream*, NeurIPS 2024. [arXiv:2405.15943](https://arxiv.org/abs/2405.15943)
+- Piotrowski et al., *Constrained Belief Updates Explain Geometric Structures in Transformer Representations*, ICML 2025. [arXiv:2502.01954](https://arxiv.org/abs/2502.01954)
+- Levinson, *Finding Belief Geometries with Sparse Autoencoders*, 2026. [arXiv:2604.02685](https://arxiv.org/abs/2604.02685)
+- Marzen & Crutchfield, *Nearly Maximally Predictive Features and Their Dimensions*, Physical Review E, 2017.
+
+The full reading list is in [`docs/DESIGN.md`](docs/DESIGN.md).
 
 ## License
 
