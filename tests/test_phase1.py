@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import numpy as np
@@ -112,6 +113,7 @@ def test_phase1_smoke(tmp_path, overrides):
     from regime_lens.figures import make_all
     from regime_lens.probe import run_probe
     from regime_lens.steer import run_steer
+    from regime_lens.summarize import summarize
     from regime_lens.train import train
 
     overrides = {**overrides, "output_dir": str(tmp_path / "run")}
@@ -131,3 +133,6 @@ def test_phase1_smoke(tmp_path, overrides):
     paths = make_all(run, tmp_path / "figs")
     assert {p.name for p in paths} >= {"belief_geometry.png", "steering.png"}
     assert all(p.stat().st_size > 0 for p in paths)
+    figure, table = summarize([run], tmp_path / "summary")
+    assert figure.stat().st_size > 0
+    assert json.loads(table.read_text())["run"]["steering_at_delta_1"].keys() >= {"pinv"}

@@ -1,4 +1,4 @@
-"""Command-line entry point: ``regime-lens {train,probe,steer,figures} --config CONFIG``."""
+"""Command-line entry point for training, probing, steering, figures and run comparison."""
 
 from __future__ import annotations
 
@@ -31,7 +31,16 @@ def main(argv: list[str] | None = None) -> None:
             metavar="KEY=VALUE",
             help="override config values, e.g. train.steps=500",
         )
+    p = sub.add_parser("summarize", help="compare Phase 1 runs from their report directories")
+    p.add_argument("--reports", nargs="+", required=True, help="directories with metrics JSON")
+    p.add_argument("--out", required=True, help="output directory for the figure and JSON")
     args = parser.parse_args(argv)
+    if args.cmd == "summarize":
+        from regime_lens.summarize import summarize
+
+        for path in summarize(args.reports, args.out):
+            print(path)
+        return
     overrides = _parse_overrides(args.set)
 
     if args.cmd == "train":

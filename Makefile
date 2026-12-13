@@ -1,6 +1,6 @@
 .PHONY: test lint reproduce-phase0 reproduce-phase0-paper \
 	reproduce-phase1-b5 reproduce-phase1-b7 reproduce-phase1-b9 reproduce-phase1-b7-lstm \
-	reproduce-phase1
+	reproduce-phase1 summarize-phase1
 
 test:
 	uv run pytest -q
@@ -50,3 +50,9 @@ reproduce-phase1:
 	$(MAKE) reproduce-phase1-b7
 	$(MAKE) reproduce-phase1-b9
 	$(MAKE) reproduce-phase1-b7-lstm
+	$(MAKE) summarize-phase1
+
+# Compare the committed Phase 1 metrics across runs (no training).
+summarize-phase1:
+	uv run regime-lens summarize --out report/figures/phase1_summary \
+		--reports report/phase1_b5 report/phase1_b7 report/phase1_b9 report/phase1_b7_lstm
