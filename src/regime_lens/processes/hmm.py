@@ -100,6 +100,10 @@ class HMMProcess:
             beliefs[:, t] = eta
         return tokens, beliefs
 
+    def sample_tokens(self, n_seq: int, length: int, rng: np.random.Generator) -> np.ndarray:
+        """Token sequences only. Subclasses may override this with a cheaper sampler."""
+        return self.sample(n_seq, length, rng)[0]
+
     # ------------------------------------------------------------- exact stats
     def enumerate_sequences(self, length: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
         """All V**length sequences with their probabilities and belief trajectories."""

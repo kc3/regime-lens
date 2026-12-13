@@ -9,6 +9,7 @@ import yaml
 
 from regime_lens.processes.hmm import HMMProcess
 from regime_lens.processes.mess3 import mess3
+from regime_lens.processes.regime_hmm import regime_hmm
 
 
 def load_config(path: str | Path, overrides: dict | None = None) -> dict:
@@ -28,4 +29,6 @@ def build_process(spec: dict) -> HMMProcess:
     name = spec.pop("name")
     if name == "mess3":
         return mess3(**spec)
+    if name == "regime_hmm":
+        return regime_hmm(**spec)
     raise ValueError(f"unknown process {name!r}")
