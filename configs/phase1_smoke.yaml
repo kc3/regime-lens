@@ -1,0 +1,54 @@
+# Phase 1 smoke config: exercises the full pipeline on CPU in seconds. Used by tests/.
+seed: 0
+output_dir: runs/phase1_smoke
+
+process:
+  name: regime_hmm
+  # Regimes: calm, volatile, crisis (daily log returns). Values are set by hand at magnitudes
+  # typical of 3-state Gaussian HMMs of S&P 500 daily returns; they are not fitted to data here.
+  mu: [0.0005, 0.0, -0.0015]
+  sigma: [0.006, 0.012, 0.030]
+  transition:
+    - [0.995, 0.004, 0.001]
+    - [0.010, 0.980, 0.010]
+    - [0.010, 0.020, 0.970]
+  n_bins: 5
+  fit_seed: 0             # returns sampled to fit the quantile bin edges
+
+model:
+  arch: gpt
+  n_ctx: 32
+  d_model: 16
+  n_layers: 2
+  n_heads: 1
+  d_mlp: 32
+
+train:
+  steps: 50
+  batch_size: 32
+  lr: 0.001
+  weight_decay: 0.0
+  warmup: 5
+  eval_every: 25
+  compile: reduce-overhead  # CUDA only; ignored on CPU
+  val_size: 64
+  sample_chunk: 8         # batches sampled per generator call
+
+metrics:
+  method: monte_carlo     # enumerating B^32 sequences is infeasible
+  n_seq: 128
+
+probe:
+  n_seq: 200
+  test_frac: 0.25
+  min_position: 10
+  positions_per_seq: 8    # random positions per training sequence; all test positions are scored
+  batch_size: 256
+  markov_orders: [1, 2, 5, 10, 20]
+  alphas: [0.0001, 0.001, 0.01, 0.1, 1.0, 10.0, 100.0]
+
+steer:
+  n_seq: 64
+  batch_size: 256
+  deltas: [0.0, 0.5, 1.0]
+  reference_order: 10     # window order used to pick the headline layer

@@ -1,4 +1,4 @@
-"""Command-line entry point: ``regime-lens {train,probe,figures} --config CONFIG``."""
+"""Command-line entry point: ``regime-lens {train,probe,steer,figures} --config CONFIG``."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ def _parse_overrides(items: list[str]) -> dict:
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="regime-lens")
     sub = parser.add_subparsers(dest="cmd", required=True)
-    for name in ("train", "probe", "figures"):
+    for name in ("train", "probe", "steer", "figures"):
         p = sub.add_parser(name)
         p.add_argument("--config", required=True)
         p.add_argument("--run", help="run directory (defaults to config output_dir)")
@@ -43,7 +43,11 @@ def main(argv: list[str] | None = None) -> None:
     elif args.cmd == "probe":
         from regime_lens.probe import run_probe
 
-        run_probe(args.config, args.run)
+        run_probe(args.config, args.run, overrides)
+    elif args.cmd == "steer":
+        from regime_lens.steer import run_steer
+
+        run_steer(args.config, args.run, overrides)
     elif args.cmd == "figures":
         from regime_lens.config import load_config
         from regime_lens.figures import make_all
