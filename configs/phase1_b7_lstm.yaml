@@ -21,14 +21,13 @@ model:
   d_model: 116          # parameter count within 1% of the transformer in phase1_b7.yaml
   n_layers: 2
 
-train:
+train:                     # eager: torch.compile gives no speedup on the cuDNN LSTM
   steps: 30000
   batch_size: 128
   lr: 0.001
   weight_decay: 0.0
   warmup: 500
   eval_every: 1000
-  compile: reduce-overhead  # CUDA only; ignored on CPU
   val_size: 1024
   sample_chunk: 64        # batches sampled per generator call
 
