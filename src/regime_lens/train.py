@@ -12,7 +12,8 @@ import numpy as np
 import torch
 
 from regime_lens.config import build_process, load_config
-from regime_lens.models.gpt import GPT, GPTConfig
+from regime_lens.metrics import mc_optimal_loss, metrics_method
+from regime_lens.models import build_model
 from regime_lens.utils import get_device, set_seed
 
 
@@ -25,10 +26,12 @@ def lr_at(step: int, total: int, base: float, warmup: int, schedule: str = "cosi
     return base * (0.1 + 0.9 * 0.5 * (1 + math.cos(math.pi * progress)))
 
 
-def batch(process, n: int, n_ctx: int, rng: np.random.Generator, device) -> tuple:
-    tokens, _ = process.sample(n, n_ctx + 1, rng)
-    t = torch.from_numpy(tokens).to(device)
-    return t[:, :-1], t[:, 1:]
+def batches(process, n: int, n_ctx: int, rng: np.random.Generator, device, chunk: int = 1):
+    """Endless (inputs, targets) batches of fresh sequences, sampled ``chunk`` batches at a time."""
+    while True:
+        tokens = process.sample_tokens(n * chunk, n_ctx + 1, rng)
+        for t in torch.from_numpy(tokens).to(device).split(n):
+            yield t[:, :-1], t[:, 1:]
 
 
 def make_optimizer(model: torch.nn.Module, tc: dict) -> torch.optim.Optimizer:
@@ -49,8 +52,9 @@ def train(config_path: str | Path, overrides: dict | None = None) -> Path:
     device = get_device()
 
     process = build_process(cfg["process"])
-    mcfg = GPTConfig(vocab_size=process.n_tokens, **cfg["model"])
-    model = GPT(mcfg).to(device)
+    model_spec = {"vocab_size": process.n_tokens, **cfg["model"]}
+    model = build_model(model_spec).to(device)
+    mcfg = model.cfg
     tc = cfg["train"]
     opt = make_optimizer(model, tc)
     # Optional torch.compile. For small models the step is dominated by kernel-launch overhead;
@@ -63,8 +67,14 @@ def train(config_path: str | Path, overrides: dict | None = None) -> Path:
     step_model = torch.compile(model, mode=compile_mode) if compile_mode else model
     schedule = tc.get("schedule", "cosine")
 
-    optimal = process.optimal_loss_by_position(mcfg.n_ctx + 1)[1:]
-    optimal_mean = float(optimal.mean())
+    if metrics_method(cfg) == "exact":
+        optimal = process.optimal_loss_by_position(mcfg.n_ctx + 1)[1:].tolist()
+        optimal_mean, optimal_mc = float(np.mean(optimal)), None
+    else:
+        optimal_mc = mc_optimal_loss(
+            process, mcfg.n_ctx, cfg["metrics"]["n_seq"], np.random.default_rng(20_000)
+        )
+        optimal, optimal_mean = optimal_mc["by_position"], optimal_mc["mean"]
     # Validation set with exact beliefs, so we can score the Bayes-optimal predictor on the
     # *same* sequences. The paired gap (model - Bayes) removes sampling noise from the
     # comparison; an unpaired comparison against the population optimum can even go negative.
@@ -80,10 +90,13 @@ def train(config_path: str | Path, overrides: dict | None = None) -> Path:
     t0 = time.time()
     n_params = sum(p.numel() for p in model.parameters())
     print(f"device={device} params={n_params:,} optimal_loss={optimal_mean:.4f} nats")
+    data = batches(
+        process, tc["batch_size"], mcfg.n_ctx, rng, device, chunk=tc.get("sample_chunk", 1)
+    )
     for step in range(tc["steps"]):
         for g in opt.param_groups:
             g["lr"] = lr_at(step, tc["steps"], tc["lr"], tc.get("warmup", 0), schedule)
-        x, y = batch(process, tc["batch_size"], mcfg.n_ctx, rng, device)
+        x, y = next(data)
         logits, _ = step_model(x)
         loss = torch.nn.functional.cross_entropy(
             logits.reshape(-1, logits.shape[-1]), y.reshape(-1)
@@ -119,10 +132,14 @@ def train(config_path: str | Path, overrides: dict | None = None) -> Path:
         per_pos = torch.nn.functional.cross_entropy(
             logits.transpose(1, 2), val_y, reduction="none"
         ).mean(0)
-    torch.save({"state_dict": model.state_dict(), "model_cfg": mcfg.to_dict()}, out / "model.pt")
+    arch = cfg["model"].get("arch", "gpt")
+    torch.save(
+        {"state_dict": model.state_dict(), "model_cfg": {"arch": arch, **mcfg.to_dict()}},
+        out / "model.pt",
+    )
     metrics = {
         "optimal_loss": optimal_mean,
-        "optimal_loss_by_position": optimal.tolist(),
+        "optimal_loss_by_position": optimal,
         "final_val_loss": history[-1]["val_loss"],
         "bayes_val_loss": bayes_val,
         "final_paired_gap": history[-1]["paired_gap"],
@@ -131,14 +148,20 @@ def train(config_path: str | Path, overrides: dict | None = None) -> Path:
         "train_seconds": time.time() - t0,
         "history": history,
     }
+    if optimal_mc:
+        metrics["optimal_loss_mc"] = optimal_mc
+    tokenizer = getattr(process, "tokenizer", None)
+    if tokenizer is not None:
+        metrics["tokenizer_edges"] = tokenizer.edges.tolist()
+        metrics["emission_matrix"] = process.E.tolist()
     (out / "train_metrics.json").write_text(json.dumps(metrics, indent=2))
     (out / "config.json").write_text(json.dumps(cfg, indent=2))
     print(f"saved to {out}  paired gap to Bayes-optimal: {metrics['final_paired_gap']:+.5f} nats")
     return out
 
 
-def load_model(run_dir: str | Path, device=None) -> GPT:
+def load_model(run_dir: str | Path, device=None) -> torch.nn.Module:
     ckpt = torch.load(Path(run_dir) / "model.pt", map_location=device or "cpu")
-    model = GPT(GPTConfig(**ckpt["model_cfg"]))
+    model = build_model(ckpt["model_cfg"])
     model.load_state_dict(ckpt["state_dict"])
     return model.eval()
