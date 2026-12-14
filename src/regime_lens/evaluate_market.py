@@ -13,14 +13,23 @@ from pathlib import Path
 
 import numpy as np
 import torch
+from joblib import Parallel, delayed
 
+from regime_lens import events
 from regime_lens import forecast as F
 from regime_lens.baselines import hmm as H
-from regime_lens.baselines.fit import FittedHMMs, load_fitted
+from regime_lens.baselines.fit import (
+    FittedHMMs,
+    load_fitted,
+    load_pooled,
+    token_nll,
+    yearly_refit,
+)
 from regime_lens.baselines.garch import fit_garch
 from regime_lens.config import load_config
 from regime_lens.data.panel import MarketSeries, load_panel, load_spec
 from regime_lens.models import build_model
+from regime_lens.power import daily_moments, power_curve
 from regime_lens.probe import belief_metrics, beyond_window_r2, collect_residuals
 from regime_lens.processes.hmm import markov_order_beliefs
 from regime_lens.train import load_model
@@ -208,22 +217,32 @@ def compare(
     period: str,
     ec: dict,
     control: list[dict] | None = None,
+    cache: dict | None = None,
 ) -> dict:
     """Does adding a readout to ``small`` improve the 20-day volatility forecast?
 
     ``small`` must be nested in ``large``. Losses are averaged over seeds, series and groups
     for each date before testing. With ``control`` (the same readouts from untrained networks), the
     large model is also compared with the large model built on those. Neither is nested in the
-    other, so the daily loss difference is tested directly, one-sided.
+    other, so the daily loss difference is tested directly, one-sided. ``cache`` keeps forecasts
+    between calls that share readouts but score different series.
     """
     if not set(small) < set(large):
         raise ValueError("small model must be nested in the large one")
     names = [n for n in names if data[n].days[period].any()]
-    base = forecast(data, {}, small, ec["alphas"])
+    cache = {} if cache is None else cache
+
+    def predict(extra, blocks):
+        key = (id(extra) if extra else None, blocks)
+        if key not in cache:
+            cache[key] = forecast(data, extra, blocks, ec["alphas"])
+        return cache[key]
+
+    base = predict({}, small)
     cw = {n: 0.0 for n in names}
     loss = {n: 0.0 for n in names}
     for extra in seeds:
-        big = forecast(data, extra, large, ec["alphas"])
+        big = predict(extra, large)
         for n in names:
             m = data[n].days[period]
             y, a, b = data[n].target[m], base[n][m], big[n][m]
@@ -247,7 +266,7 @@ def compare(
     if control is not None:
         c_loss = {n: 0.0 for n in names}
         for extra in control:
-            big = forecast(data, extra, large, ec["alphas"])
+            big = predict(extra, large)
             for n in names:
                 error = (data[n].target - big[n])[data[n].days[period]]
                 c_loss[n] = c_loss[n] + error**2 / len(control)
@@ -284,6 +303,70 @@ def headline(tests: dict[str, dict], readout: str = "sim_real/r1") -> dict:
     }
 
 
+def secondary_specs(data: dict) -> dict[str, tuple[str, str, list[str]]]:
+    """The pre-specified secondary tests: name -> (baseline, readout, series), ``sim_real`` only."""
+    core = trained_names(data)
+    specs = {}
+    for b in ("hmm", "har"):
+        specs[f"{b}/r2"] = (b, "r2", core)
+        specs[f"{b}/r3"] = (b, "r3", core)
+        specs[f"{b}/r1/transfer"] = (b, "r1", [n for n in data if n not in core])
+        if "us_market" in data:
+            specs[f"{b}/r1/us_market"] = (b, "r1", ["us_market"])
+        for g in dict.fromkeys(data[n].series.group for n in core):
+            specs[f"{b}/r1/{g}"] = (b, "r1", [n for n in core if data[n].series.group == g])
+    for b in ("hmm_em", "hmm_refit", "hmm_returns", "garch"):
+        specs[f"{b}/r1"] = (b, "r1", core)
+    return specs
+
+
+def secondary_verdicts(tests: dict[str, dict]) -> dict:
+    """Holm-adjusted verdicts. A test's p-value is the larger of its two conditions' p-values,
+    because both have to hold; both 95% intervals must also lie above zero."""
+    p = {
+        k: max(t["clark_west"]["p"], t["vs_untrained"]["loss_difference"]["p"])
+        for k, t in tests.items()
+    }
+    adjusted = F.holm(p)
+    return {
+        k: {
+            "p": p[k],
+            "p_holm": adjusted[k],
+            "r2_gain": t["r2_gain"],
+            "r2_gain_vs_untrained": t["vs_untrained"]["r2_gain"],
+            "passed": bool(
+                adjusted[k] < 0.05
+                and t["r2_gain"]["ci95"][0] > 0
+                and t["vs_untrained"]["r2_gain"]["ci95"][0] > 0
+            ),
+        }
+        for k, t in tests.items()
+    }
+
+
+def summarize_market(main: str | Path, other: str | Path, period: str, out: str | Path) -> dict:
+    """Headline verdict of the main architecture and the secondary family, which also holds the
+    other architecture's versions of the two headline tests."""
+    a, b = (json.loads((Path(p) / f"evaluation_{period}.json").read_text()) for p in (main, other))
+    family = dict(a["secondary"])
+    for baseline, tests in b["volatility_tests"].items():
+        family[f"{baseline}/r1/other_architecture"] = tests["sim_real/r1"]
+    nll = a["nll_vs_sim_real"]
+    adjusted = F.holm({k: v["p"] for k, v in nll.items()})
+    result = {
+        "period": period,
+        "headline": a["headline"],
+        "secondary": secondary_verdicts(family),
+        "nll": {k: {**v, "p_holm": adjusted[k]} for k, v in nll.items()},
+        "events": {"main": a["events"], "other_architecture": b["events"]},
+    }
+    out = Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    (out / f"summary_{period}.json").write_text(json.dumps(result, indent=2))
+    print(f"wrote {out / f'summary_{period}.json'}")
+    return result
+
+
 def compare_nll(data: dict, a: dict, b: dict, names: list[str], period: str, ec: dict) -> dict:
     """Daily NLL of ``b`` minus ``a`` (positive: ``a`` predicts better); Diebold-Mariano test."""
     names = [n for n in names if data[n].token_days[period].any()]
@@ -300,11 +383,93 @@ def mean_loss(data: dict, forecasts: dict, names: list[str], period: str) -> flo
     return float(F.by_date(dates, loss, [data[n].series.group for n in names])[1].mean())
 
 
+def event_study(data: dict, readouts: dict, period: str, ec: dict) -> tuple[dict, dict]:
+    """Declines and recoveries of every series scored in ``period`` (descriptive, see events.py),
+    and the daily regime beliefs behind them."""
+    blocks = [(b, *r) for b in ec["baselines"] for r in ((), ("r1",), ("r2",))]
+    forecasts = {
+        "+".join(b): [
+            forecast(data, extra, b, ec["alphas"])
+            for extra in (readouts["sim_real"] if len(b) > 1 else [{}])
+        ]
+        for b in blocks
+    }
+    out, trajectories = {}, {}
+    for n, d in data.items():
+        scored = d.token_days[period]
+        if not scored.any():
+            continue
+        # The last belief column is the most volatile regime.
+        beliefs = {b: [d.features[b][:, -1]] for b in ("hmm", "hmm_em", "hmm_refit")}
+        for variant in ("sim_real", "untrained"):
+            beliefs[variant] = [seed[n]["r1"][:, -1] for seed in readouts[variant]]
+        out[n] = events.study(
+            d.series.dates,
+            d.series.returns,
+            beliefs,
+            scored,
+            d.days[period],
+            d.target,
+            {k: [f[n] for f in runs] for k, runs in forecasts.items()},
+        )
+        trajectories[f"{n}/dates"] = d.series.dates[scored].astype(str)
+        for k, runs in beliefs.items():
+            trajectories[f"{n}/{k}"] = np.array(runs, dtype=np.float32)[:, scored]
+    return out, trajectories
+
+
 def load_context(cfg: dict, allow_test: bool) -> tuple[dict, dict[str, SeriesData]]:
     spec = load_spec(cfg["data"]) if isinstance(cfg["data"], str) else cfg["data"]
     panel = load_panel(spec, allow_test=allow_test)
     hmms = load_fitted(cfg["baselines"], panel)
-    return hmms, prepare(panel, hmms, spec, burn_in=cfg["model"]["n_ctx"])
+    data = prepare(panel, hmms, spec, burn_in=cfg["model"]["n_ctx"])
+    pooled = load_pooled(cfg["baselines"])
+    refits = Parallel(n_jobs=-1)(
+        delayed(yearly_refit)(
+            s, hmms[n].token, cfg["evaluate"]["refit_starts"], spec["hmm"]["seed"]
+        )
+        for n, s in panel.items()
+    )
+    for (n, s), (beliefs, nll) in zip(panel.items(), refits, strict=True):
+        data[n].features["hmm_refit"] = beliefs[:, 1:]
+        data[n].nll["token_hmm_refit"] = nll
+        data[n].nll["pooled_token_hmm_em"] = token_nll(pooled, s.tokens)
+    return hmms, data
+
+
+def network(cfg: dict, data: dict, variant: str, seed: int, device):
+    """A trained network, or the untrained control of the same architecture."""
+    if variant != "untrained":
+        return load_model(Path(cfg["output_dir"]) / f"{variant}_s{seed}", device).to(device)
+    set_seed(seed + 999)
+    vocab = data[trained_names(data)[0]].series.n_bins
+    return build_model({"vocab_size": vocab, **cfg["model"]}).to(device).eval()
+
+
+def estimate_power(config: str | Path, overrides: dict | None = None) -> dict:
+    """Power of both headline tests on a test period of the configured length."""
+    cfg = load_config(config, overrides)
+    ec, pc, root, device = cfg["evaluate"], cfg["power"], Path(cfg["output_dir"]), get_device()
+    _, data = load_context(cfg, allow_test=False)
+    names = trained_names(data)
+    runs = {
+        v: [
+            network_readouts(network(cfg, data, v, seed, device), data, ec["alphas"])[0]
+            for seed in cfg["seeds"]
+        ]
+        for v in ("sim_real", "untrained")
+    }
+    since = np.datetime64(str(pc["source_start"]))
+    mask = {n: (d.days["fit"] | d.days["val"]) & (d.series.dates >= since) for n, d in data.items()}
+    result = {}
+    for b in ec["baselines"]:
+        small = forecast(data, {}, (b,), ec["alphas"])
+        big = {v: [forecast(data, x, (b, "r1"), ec["alphas"]) for x in r] for v, r in runs.items()}
+        moments = daily_moments(data, small, big["sim_real"], big["untrained"], names, mask)
+        result[b] = power_curve(moments, pc["test_days"], ec, pc)
+        print(b, result[b]["detectable_gain_80pct"])
+    (root / "power.json").write_text(json.dumps(result, indent=2))
+    return result
 
 
 def evaluate(config: str | Path, period: str = "val", overrides: dict | None = None) -> dict:
@@ -326,12 +491,7 @@ def evaluate(config: str | Path, period: str = "val", overrides: dict | None = N
     readouts, nll, probes = {}, {}, {}
     for variant in (*VARIANTS, "untrained"):
         for seed in cfg["seeds"]:
-            if variant == "untrained":
-                set_seed(seed + 999)
-                spec = {"vocab_size": data[core[0]].series.n_bins, **cfg["model"]}
-                model = build_model(spec).to(device).eval()
-            else:
-                model = load_model(root / f"{variant}_s{seed}", device).to(device)
+            model = network(cfg, data, variant, seed, device)
             features, seed_nll, pred = network_readouts(model, data, ec["alphas"])
             readouts.setdefault(variant, []).append(features)
             nll.setdefault(variant, []).append(seed_nll)
@@ -346,7 +506,7 @@ def evaluate(config: str | Path, period: str = "val", overrides: dict | None = N
     mean_nll = {
         v: {n: np.mean([s[n] for s in runs], axis=0) for n in data} for v, runs in nll.items()
     }
-    for b in ("frequencies", "token_hmm", "token_hmm_em", "garch"):
+    for b in data[core[0]].nll:
         mean_nll[b] = {n: d.nll[b] for n, d in data.items()}
 
     def nll_level(values: dict) -> dict:
@@ -358,8 +518,9 @@ def evaluate(config: str | Path, period: str = "val", overrides: dict | None = N
 
     forecasts = {
         "+".join(blocks): mean_loss(data, forecast(data, {}, blocks, ec["alphas"]), core, period)
-        for blocks in (("hmm",), ("hmm_em",), ("hmm_returns",), ("har",), ("garch",))
+        for blocks in ((b,) for b in data[core[0]].features)
     }
+    cache: dict = {}
     tests = {
         b: {
             f"{variant}/{r}": compare(
@@ -371,12 +532,30 @@ def evaluate(config: str | Path, period: str = "val", overrides: dict | None = N
                 period,
                 ec,
                 control=None if variant == "untrained" else readouts["untrained"],
+                cache=cache,
             )
             for variant, runs in readouts.items()
             for r in ("r1", "r2", "r3")
         }
         for b in ec["baselines"]
     }
+    secondary = {
+        name: compare(
+            data,
+            readouts["sim_real"],
+            (b,),
+            (b, r),
+            names,
+            period,
+            ec,
+            control=readouts["untrained"],
+            cache=cache,
+        )
+        for name, (b, r, names) in secondary_specs(data).items()
+        if any(data[n].days[period].any() for n in names)
+    }
+    episodes, trajectories = event_study(data, readouts, period, ec)
+    np.savez_compressed(root / f"trajectories_{period}.npz", **trajectories)
     result = {
         "period": period,
         "nll": {k: nll_level(v) for k, v in mean_nll.items()},
@@ -397,6 +576,8 @@ def evaluate(config: str | Path, period: str = "val", overrides: dict | None = N
         "volatility_mse_baselines": forecasts,
         "headline": headline(tests),
         "volatility_tests": tests,
+        "secondary": secondary,
+        "events": episodes,
     }  # fmt: skip
     out = root / f"evaluation_{period}.json"
     out.write_text(json.dumps(result, indent=2))

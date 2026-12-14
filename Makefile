@@ -1,7 +1,7 @@
 .PHONY: test lint reproduce-phase0 reproduce-phase0-paper \
 	reproduce-phase1-b5 reproduce-phase1-b7 reproduce-phase1-b9 reproduce-phase1-b7-lstm \
 	reproduce-phase1 summarize-phase1 reproduce-phase1-seeds analyse-phase1-seeds \
-	phase2-baselines phase2-train
+	phase2-baselines phase2-train phase2-power phase2-validate
 
 test:
 	uv run pytest -q
@@ -87,3 +87,17 @@ phase2-baselines:
 phase2-train:
 	uv run regime-lens market-train --config configs/phase2_gpt.yaml
 	uv run regime-lens market-train --config configs/phase2_lstm.yaml
+
+# Detectable gain of the headline tests. Uses no test-period returns.
+phase2-power:
+	uv run regime-lens market-power --config configs/phase2_gpt.yaml
+	uv run regime-lens market-power --config configs/phase2_lstm.yaml
+	mkdir -p report/phase2
+	cp runs/phase2_gpt/power.json report/phase2/power_gpt.json
+	cp runs/phase2_lstm/power.json report/phase2/power_lstm.json
+
+# Score the validation period (1990-1999); the test period needs an explicit --period test.
+phase2-validate:
+	uv run regime-lens market-evaluate --config configs/phase2_gpt.yaml
+	uv run regime-lens market-evaluate --config configs/phase2_lstm.yaml
+	uv run regime-lens market-summary --out report/phase2

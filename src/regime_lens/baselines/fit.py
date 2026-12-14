@@ -112,6 +112,31 @@ def run_baselines(spec: dict, out: str | Path) -> dict:
     return result
 
 
+def load_pooled(path: str | Path) -> FactoredHMMProcess:
+    """The single token HMM fitted on all trained series together."""
+    f = json.loads((Path(path) / "fitted_hmms.json").read_text())["_pooled"]
+    return H.factored(np.array(f["em_A"]), np.array(f["em_E"]), "pooled_token_hmm_em")
+
+
+def yearly_refit(
+    s: MarketSeries, token: FactoredHMMProcess, n_starts: int, seed: int
+) -> tuple[np.ndarray, np.ndarray]:
+    """Filtered beliefs and per-day token NLL of a regime HMM refitted every January.
+
+    Each calendar year after the fitting period uses a Gaussian HMM fitted on all earlier returns;
+    bin edges stay fixed. Fitting-period days use ``token``, the original fit.
+    """
+    beliefs, nll = H.filter_tokens(token, s.tokens), token_nll(token, s.tokens)
+    years = s.dates.astype("datetime64[Y]")
+    for year in np.unique(years[~s.fit_mask]):
+        hmm, _ = H.fit_gaussian_hmm(s.returns[years < year], n_starts=n_starts, seed=seed)
+        process, stop = hmm.token_process(s.tokenizer), np.searchsorted(years, year, "right")
+        rows = years[:stop] == year
+        beliefs[:stop][rows] = H.filter_tokens(process, s.tokens[:stop])[rows]
+        nll[:stop][rows] = token_nll(process, s.tokens[:stop])[rows]
+    return beliefs, nll
+
+
 def load_fitted(path: str | Path, panel: dict[str, MarketSeries]) -> dict[str, FittedHMMs]:
     """Read fitted HMMs, checking that the panel's bin edges are the ones they were fitted with."""
     fitted = json.loads((Path(path) / "fitted_hmms.json").read_text())

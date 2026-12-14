@@ -1,3 +1,4 @@
+import dataclasses
 import json
 from pathlib import Path
 
@@ -5,19 +6,22 @@ import numpy as np
 import pytest
 import torch
 
-from regime_lens.baselines.fit import load_fitted, run_baselines
+from regime_lens.baselines.fit import load_fitted, run_baselines, yearly_refit
 from regime_lens.baselines.garch import Garch, fit_garch
 from regime_lens.config import load_config
 from regime_lens.data.panel import load_panel
 from regime_lens.evaluate_market import (
     compare,
     daily_activations,
+    estimate_power,
     evaluate,
     headline,
     load_context,
     network_readouts,
     prepare,
     probe_beliefs,
+    secondary_verdicts,
+    summarize_market,
 )
 from regime_lens.models import build_model
 from regime_lens.train_market import run_market_training
@@ -120,7 +124,7 @@ def test_compare_detects_a_planted_signal_and_ignores_noise(run):
 
 
 @pytest.mark.parametrize("period", ["val", "test"])
-def test_evaluation_smoke(run, period):
+def test_evaluation_smoke(run, period, tmp_path):
     result = evaluate(SMOKE, period, run)
     saved = json.loads((Path(run["output_dir"]) / f"evaluation_{period}.json").read_text())
     assert saved["period"] == period
@@ -131,6 +135,23 @@ def test_evaluation_smoke(run, period):
         assert tests["sim_real/r1"]["small"] == [baseline]
         assert tests["sim_real/r1"]["large"] == [baseline, "r1"]
     assert set(result["headline"]["passed"]) == {"hmm", "har"}
+    assert ("hmm/r1/transfer" in result["secondary"]) == (period == "test")
+    assert {"har/r2", "hmm/r1/bonds", "hmm_refit/r1", "garch/r1"} <= set(result["secondary"])
+    assert {"token_hmm_refit", "pooled_token_hmm_em"} <= set(result["nll_vs_sim_real"])
+    assert ("d" in result["events"]) == (period == "test")
+    for study in result["events"].values():
+        assert set(study["timing"]) == {"hmm", "hmm_em", "hmm_refit", "sim_real", "untrained"}
+        phases = study["forecast_error_by_phase"]
+        assert sum(p["n_days"] for p in phases.values()) > 0
+    saved = np.load(Path(run["output_dir"]) / f"trajectories_{period}.npz")
+    assert saved["a/sim_real"].shape == (1, len(saved["a/dates"]))
+    assert (saved["a/dates"] > ("1989-12-31" if period == "val" else "1999-12-31")).all()
+    summary = summarize_market(run["output_dir"], run["output_dir"], period, tmp_path)
+    assert summary["headline"] == result["headline"]
+    assert set(summary["secondary"]) - set(result["secondary"]) == {
+        "hmm/r1/other_architecture",
+        "har/r1/other_architecture",
+    }
 
 
 def test_headline_needs_every_test_to_pass():
@@ -165,3 +186,40 @@ def test_probe_is_fitted_per_series_on_fitting_days_only(run):
         np.testing.assert_allclose(
             probe_beliefs(altered, d, [0.01, 1.0])[fit], probe_beliefs(acts, d, [0.01, 1.0])[fit]
         )
+
+
+def test_yearly_refit_uses_only_earlier_years(run):
+    cfg = load_config(SMOKE, run)
+    panel = load_panel(cfg["data"], allow_test=True)
+    token = load_fitted(cfg["baselines"], panel)["a"].token
+    s = panel["a"]
+    beliefs, nll = yearly_refit(s, token, 1, 0)
+    cut = np.datetime64("1994-07-01")
+    changed = np.where(s.dates > cut, 3 * s.returns, s.returns)
+    other, other_nll = yearly_refit(dataclasses.replace(s, returns=changed), token, 1, 0)
+    before = s.dates <= cut
+    np.testing.assert_allclose(beliefs[before], other[before])
+    np.testing.assert_allclose(nll[before], other_nll[before])
+    assert not np.allclose(beliefs[~before], other[~before])
+
+
+def test_secondary_tests_need_both_conditions_after_holm():
+    def result(p, control_p, low=0.01):
+        return {
+            "clark_west": {"p": p},
+            "r2_gain": {"ci95": [low, 0.1]},
+            "vs_untrained": {"loss_difference": {"p": control_p}, "r2_gain": {"ci95": [0.01, 0.1]}},
+        }
+
+    out = secondary_verdicts(
+        {"good": result(0.001, 0.002), "late": result(0.03, 0.001), "wide": result(0, 0, -0.01)}
+    )
+    assert out["good"]["passed"] and out["good"]["p"] == 0.002
+    assert out["good"]["p_holm"] == pytest.approx(0.004)
+    assert out["late"]["passed"] and not out["wide"]["passed"]
+
+
+def test_power_run(run):
+    result = estimate_power(SMOKE, run)
+    assert set(result) == {"hmm", "har"}
+    assert all(p is None or 0 <= p <= 1 for p in result["hmm"]["pass_rate"]["both"])

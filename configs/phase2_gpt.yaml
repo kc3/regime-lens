@@ -39,3 +39,13 @@ evaluate:
   lags: 60                # Newey-West; 19 gives ~10% false positives on 20-day overlapping targets
   block: 120              # days per bootstrap block
   n_boot: 5000
+  refit_starts: 5         # EM starts per January refit of the regime HMMs
+
+power:                    # detectable gain of the headline tests; uses no test-period returns
+  source_start: "1980-01-01"  # errors are resampled from here to the end of validation
+  source_block: 250       # days per resampled block, longer than the tests' own lags and blocks
+  test_days: 6748
+  gains: [0.0, 0.005, 0.01, 0.015, 0.02, 0.03, 0.04, 0.06, 0.08, 0.1]
+  reps: 1000
+  n_boot: 400
+  seed: 0

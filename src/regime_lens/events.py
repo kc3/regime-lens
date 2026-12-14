@@ -36,7 +36,7 @@ def find_episodes(returns: np.ndarray, threshold: float = 0.20) -> list[Episode]
     edges = np.flatnonzero(np.diff(np.r_[False, below, False].astype(int)))
     out = []
     for start, stop in zip(edges[::2], edges[1::2], strict=True):
-        trough = start + int(np.argmin(level[start:stop]))
+        trough = int(start + np.argmin(level[start:stop]))
         drawdown = float(1 - np.exp(level[trough] - high[start]))
         if drawdown >= threshold:
             recovery = int(stop) if stop < len(level) else None
@@ -111,4 +111,54 @@ def describe(
             "share_of_quiet_days": float(alarm[quiet].mean()) if quiet.any() else None,
             "alarms_started": int((starts & quiet).sum()),
         },
+    }
+
+
+def phase_errors(
+    phases: np.ndarray, scored: np.ndarray, target: np.ndarray, forecasts: dict[str, list]
+) -> dict:
+    """Volatility-forecast MSE by the phase the forecast day lies in, averaged over seeds."""
+    out = {}
+    for k, phase in enumerate(PHASES):
+        days = scored & (phases == k)
+        out[phase] = {"n_days": int(days.sum())}
+        if days.any():
+            out[phase]["mse"] = {
+                name: float(np.mean([np.mean((target - f)[days] ** 2) for f in runs]))
+                for name, runs in forecasts.items()
+            }
+    return out
+
+
+def study(
+    dates: np.ndarray,
+    returns: np.ndarray,
+    beliefs: dict[str, list[np.ndarray]],
+    scored: np.ndarray,
+    forecast_days: np.ndarray,
+    target: np.ndarray,
+    forecasts: dict[str, list[np.ndarray]],
+) -> dict:
+    """Episodes, crisis-belief timing and forecast error by phase for one series.
+
+    ``beliefs`` holds daily crisis beliefs per source, one array per seed; timing is computed from
+    the seed average, and per seed where there are several. Episodes come from the whole price
+    history up to the last loaded day, so a fall that starts late may still be unfinished.
+    """
+    episodes = find_episodes(returns)
+    timing = {}
+    for name, runs in beliefs.items():
+        timing[name] = describe(dates, np.mean(runs, axis=0), episodes, scored)
+        if len(runs) > 1:
+            each = [describe(dates, b, episodes, scored) for b in runs]
+            for i, row in enumerate(timing[name]["episodes"]):
+                for key in ("entry_delay", "calm_delay"):
+                    row[f"{key}_by_seed"] = [e["episodes"][i][key] for e in each]
+            timing[name]["false_alarms"]["share_by_seed"] = [
+                e["false_alarms"]["share_of_quiet_days"] for e in each
+            ]
+    phases = phase_labels(len(returns), episodes)
+    return {
+        "timing": timing,
+        "forecast_error_by_phase": phase_errors(phases, forecast_days, target, forecasts),
     }

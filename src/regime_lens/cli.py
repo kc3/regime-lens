@@ -49,7 +49,25 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--config", required=True)
     p.add_argument("--period", choices=("val", "test"), default="val")
     p.add_argument("--set", nargs="*", default=[], metavar="KEY=VALUE")
+    p = sub.add_parser("market-power", help="detectable gain of the Phase 2 headline tests")
+    p.add_argument("--config", required=True)
+    p.add_argument("--set", nargs="*", default=[], metavar="KEY=VALUE")
+    p = sub.add_parser("market-summary", help="Phase 2 headline and Holm-adjusted secondary tests")
+    p.add_argument("--main", default="runs/phase2_gpt", help="main architecture's run directory")
+    p.add_argument("--other", default="runs/phase2_lstm")
+    p.add_argument("--period", choices=("val", "test"), default="val")
+    p.add_argument("--out", default="report/phase2")
     args = parser.parse_args(argv)
+    if args.cmd == "market-power":
+        from regime_lens.evaluate_market import estimate_power
+
+        estimate_power(args.config, _parse_overrides(args.set))
+        return
+    if args.cmd == "market-summary":
+        from regime_lens.evaluate_market import summarize_market
+
+        summarize_market(args.main, args.other, args.period, args.out)
+        return
     if args.cmd == "market-evaluate":
         from regime_lens.evaluate_market import evaluate
 

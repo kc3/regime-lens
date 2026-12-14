@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from regime_lens.events import Episode, describe, find_episodes, phase_labels
+from regime_lens.events import Episode, describe, find_episodes, phase_labels, study
 
 
 @pytest.fixture
@@ -50,3 +50,20 @@ def test_missing_entry_exit_and_unscored_peaks(market):
     assert never["entry"] is None and not never["entry_before_trough"]
     assert always["entry_delay"] == 0 and always["calm"] is None
     assert describe(dates, np.ones(n), e, np.zeros(n, bool))["episodes"] == []
+
+
+def test_study_reports_seeds_and_errors_by_phase(market):
+    n = len(market)
+    dates = np.datetime64("2001-01-01") + np.arange(n)
+    early, late = np.zeros(n), np.zeros(n)
+    early[51:70] = late[55:80] = 0.9
+    labels = phase_labels(n, find_episodes(market))
+    forecasts = {"flat": [np.zeros(n)], "two seeds": [labels - 1.0, labels + 1.0]}
+    everyday = np.ones(n, bool)
+    out = study(dates, market, {"net": [early, late]}, everyday, everyday, labels, forecasts)
+    (row,) = out["timing"]["net"]["episodes"]
+    assert row["entry_delay_by_seed"] == [2, 6] and row["calm_delay_by_seed"] == [11, 21]
+    phases = out["forecast_error_by_phase"]
+    assert phases["decline"] == {"n_days": 10, "mse": {"flat": 1.0, "two seeds": 1.0}}
+    assert phases["recovery"]["mse"]["flat"] == 4.0
+    assert sum(p["n_days"] for p in phases.values()) == n

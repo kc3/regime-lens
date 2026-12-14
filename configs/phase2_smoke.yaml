@@ -59,3 +59,13 @@ evaluate:
   lags: 60
   block: 60
   n_boot: 100
+  refit_starts: 2         # EM starts per January refit of the regime HMMs
+
+power:                    # detectable gain of the headline tests; uses no test-period returns
+  source_start: "1985-01-01"  # errors are resampled from here to the end of validation
+  source_block: 250       # days per resampled block, longer than the tests' own lags and blocks
+  test_days: 1500
+  gains: [0.0, 0.1, 0.3]
+  reps: 20
+  n_boot: 50
+  seed: 0

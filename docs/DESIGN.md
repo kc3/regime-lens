@@ -135,7 +135,18 @@ loader removes test days unless they are explicitly requested.
   *Deviation from the original design:* the untrained-network condition was added after validation-period results and before any test-period evaluation. On 1990–1999 untrained transformers passed both tests under the first condition alone, by a wider margin than the trained ones: a random network already mixes recent returns, and an imprecise probe passes that on.
 
   *Deviation from the original design:* test 2 was added after validation-period results and before any test-period evaluation. On 1990–1999 the HMM posterior forecasts volatility worse than trailing volatility does (standardized MSE 0.55 vs. 0.39), so improving on the HMM alone would be weak evidence. Clark–West replaces Diebold–Mariano because the compared forecasts are nested.
-- Event study: belief trajectories through Sep–Dec 2008 and Feb–Apr 2020. Measure how many days the crisis-regime posterior takes to exceed 0.5, compared with the HMM.
+- **Secondary tests** (main model, Holm-adjusted as one family; each needs both conditions above, with the larger of the two p-values as its p-value):
+  - against each headline baseline: the variance implied by the network's next-token distribution (R2); ridge on final-layer activations (R3); the probe readout on the transfer series, on the US market alone and on each group alone; the LSTM's probe readout;
+  - the probe readout against other baselines: the token HMM fitted by EM, the HMM refitted every January on all earlier data, the HMM on continuous returns, and GARCH.
+- **Next-token comparisons** form a separate Holm family: two-sided tests of the daily NLL difference between the main model and every other variant, the HMMs (fixed, EM, pooled, refitted yearly) and GARCH.
+- **Power:** before the test period is opened, pre-2000 forecast errors are resampled in 250-day blocks to the length of the test period, with a gain of known size planted in them (`power.py`). The smallest gain detected in 80% of histories is reported beside the results; a null result for a smaller gain is inconclusive.
+- **Event study** (descriptive, no significance claims; `events.py`). An episode is a fall of at least 20% from a previous high, lasting until that high is regained, with dates computed from each series' own total return. For the main model, the HMMs and untrained networks it reports:
+  - *entry:* trading days from the peak until the crisis belief first exceeds 0.5;
+  - *calm:* trading days from the trough until it stays below 0.5 for 20 days, beside the date the old high was regained;
+  - *false alarms:* share of days outside episodes with a crisis belief above 0.5;
+  - volatility-forecast error on decline, recovery and other days.
+
+  Regimes are ordered by volatility, so calm means lower volatility, not higher prices. Episodes are known only with hindsight and are never model inputs. A series that stays below an old high for many years counts as one episode, which hides later falls within it; the US market is therefore the main case. The probe is fitted to the HMM posterior, so similar timing is not independent evidence.
 
 ## 6. Probing methodology
 
