@@ -34,7 +34,16 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("summarize", help="compare Phase 1 runs from their report directories")
     p.add_argument("--reports", nargs="+", required=True, help="directories with metrics JSON")
     p.add_argument("--out", required=True, help="output directory for the figure and JSON")
+    p = sub.add_parser("seeds", help="variation of Phase 1 metrics across training seeds")
+    p.add_argument("--report", default="report", help="report root directory")
+    p.add_argument("--out", required=True, help="output directory for the figure and JSON")
     args = parser.parse_args(argv)
+    if args.cmd == "seeds":
+        from regime_lens.seeds import analyse
+
+        for path in analyse(args.report, args.out):
+            print(path)
+        return
     if args.cmd == "summarize":
         from regime_lens.summarize import summarize
 

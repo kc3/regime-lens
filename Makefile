@@ -1,6 +1,6 @@
 .PHONY: test lint reproduce-phase0 reproduce-phase0-paper \
 	reproduce-phase1-b5 reproduce-phase1-b7 reproduce-phase1-b9 reproduce-phase1-b7-lstm \
-	reproduce-phase1 summarize-phase1
+	reproduce-phase1 summarize-phase1 reproduce-phase1-seeds analyse-phase1-seeds
 
 test:
 	uv run pytest -q
@@ -56,3 +56,23 @@ reproduce-phase1:
 summarize-phase1:
 	uv run regime-lens summarize --out report/figures/phase1_summary \
 		--reports report/phase1_b5 report/phase1_b7 report/phase1_b9 report/phase1_b7_lstm
+
+# Repeat every Phase 1 configuration with further training seeds, one complete seed at a time.
+# Runs whose metrics are already in report/phase1_seeds/ are skipped, so the target can be resumed.
+SEEDS ?= 1 2 3 4
+reproduce-phase1-seeds:
+	@set -e; for s in $(SEEDS); do for c in phase1_b5 phase1_b7 phase1_b9 phase1_b7_lstm; do \
+		run=runs/$${c}_s$$s; rep=report/phase1_seeds/$${c}_s$$s; \
+		if [ -f $$rep/steer_metrics.json ]; then echo "skip $$rep"; continue; fi; \
+		echo "== $$c seed $$s"; \
+		uv run regime-lens train --config configs/$$c.yaml --run $$run --set seed=$$s; \
+		uv run regime-lens probe --config configs/$$c.yaml --run $$run --set seed=$$s; \
+		uv run regime-lens steer --config configs/$$c.yaml --run $$run --set seed=$$s; \
+		mkdir -p $$rep; \
+		cp $$run/train_metrics.json $$run/probe_metrics.json $$rep/; \
+		cp $$run/steer_metrics.json $$rep/; \
+	done; done
+	$(MAKE) analyse-phase1-seeds
+
+analyse-phase1-seeds:
+	uv run regime-lens seeds --out report/figures/phase1_seeds
