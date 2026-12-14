@@ -107,6 +107,14 @@ def test_compare_detects_a_planted_signal_and_ignores_noise(run):
     miss = compare(data, noise, ("hmm",), ("hmm", "z"), names, "test", ec)
     assert hit["clark_west"]["p"] < 1e-3 and hit["r2_gain"]["ci95"][0] > 0.05
     assert miss["clark_west"]["p"] > 0.01 and abs(miss["r2_gain"]["value"]) < 0.02
+    # A signal beats a noise control; it does not beat itself, and noise does not beat the signal.
+    args = (("hmm",), ("hmm", "z"), names, "test", ec)
+    beats = compare(data, good, *args, control=noise)["vs_untrained"]
+    same = compare(data, good, *args, control=good)["vs_untrained"]
+    loses = compare(data, noise, *args, control=good)["vs_untrained"]
+    assert beats["loss_difference"]["p"] < 1e-3 and beats["r2_gain"]["ci95"][0] > 0
+    assert same["loss_difference"]["p"] == 0.5 and same["r2_gain"]["value"] == 0
+    assert loses["loss_difference"]["p"] > 0.99 and loses["r2_gain"]["ci95"][1] < 0
     with pytest.raises(ValueError):
         compare(data, good, ("hmm",), ("har", "z"), names, "test", ec)
 
@@ -126,15 +134,22 @@ def test_evaluation_smoke(run, period):
 
 
 def test_headline_needs_every_test_to_pass():
-    def result(p, low):
-        return {"sim_real/r1": {"clark_west": {"p": p}, "r2_gain": {"ci95": [low, 0.1]}}}
+    def result(p=0.01, low=0.01, control_p=0.01, control_low=0.01):
+        control = {"loss_difference": {"p": control_p}, "r2_gain": {"ci95": [control_low, 0.1]}}
+        gain = {"clark_west": {"p": p}, "r2_gain": {"ci95": [low, 0.1]}}
+        return {"sim_real/r1": {**gain, "vs_untrained": control}}
 
-    good, bad_p, bad_ci = result(0.01, 0.01), result(0.2, 0.01), result(0.01, -0.01)
+    good, bad_p, bad_ci = result(), result(p=0.2), result(low=-0.01)
     assert headline({"hmm": good, "har": good})["useful_for_forecasting"]
     for bad in (bad_p, bad_ci):
         verdict = headline({"hmm": good, "har": bad})
         assert verdict["passed"] == {"hmm": True, "har": False}
+        assert verdict["improves_on_baseline"] == {"hmm": True, "har": False}
         assert not verdict["useful_for_forecasting"]
+    for bad in (result(control_p=0.2), result(control_low=-0.01)):
+        verdict = headline({"hmm": good, "har": bad})
+        assert verdict["improves_on_baseline"] == {"hmm": True, "har": True}
+        assert verdict["passed"] == {"hmm": True, "har": False}
 
 
 def test_probe_is_fitted_per_series_on_fitting_days_only(run):

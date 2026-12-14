@@ -207,11 +207,14 @@ def compare(
     names: list[str],
     period: str,
     ec: dict,
+    control: list[dict] | None = None,
 ) -> dict:
     """Does adding a readout to ``small`` improve the 20-day volatility forecast?
 
     ``small`` must be nested in ``large``. Losses are averaged over seeds, series and groups
-    for each date before testing.
+    for each date before testing. With ``control`` (the same readouts from untrained networks), the
+    large model is also compared with the large model built on those. Neither is nested in the
+    other, so the daily loss difference is tested directly, one-sided.
     """
     if not set(small) < set(large):
         raise ValueError("small model must be nested in the large one")
@@ -232,7 +235,7 @@ def compare(
     _, cw_day = F.by_date(dates, list(cw.values()), groups)
     _, a_day = F.by_date(dates, small_loss, groups)
     _, b_day = F.by_date(dates, list(loss.values()), groups)
-    return {
+    result = {
         "small": list(small),
         "large": list(large),
         "series": names,
@@ -241,20 +244,44 @@ def compare(
         "mse_small": float(a_day.mean()),
         "mse_large": float(b_day.mean()),
     }
+    if control is not None:
+        c_loss = {n: 0.0 for n in names}
+        for extra in control:
+            big = forecast(data, extra, large, ec["alphas"])
+            for n in names:
+                error = (data[n].target - big[n])[data[n].days[period]]
+                c_loss[n] = c_loss[n] + error**2 / len(control)
+        _, c_day = F.by_date(dates, list(c_loss.values()), groups)
+        result["vs_untrained"] = {
+            "loss_difference": F.mean_test(c_day - b_day, ec["lags"]),
+            "r2_gain": F.r2_gain(c_day, b_day, ec["block"], ec["n_boot"]),
+            "mse_untrained": float(c_day.mean()),
+        }
+    return result
 
 
 def headline(tests: dict[str, dict], readout: str = "sim_real/r1") -> dict:
     """Verdicts for the pre-specified headline tests, one per baseline.
 
-    A test passes if the one-sided Clark-West p is below 0.05 and the 95% interval of the R^2 gain
-    lies above zero. The network is called useful for forecasting only if every test passes; since
-    all are required, no multiplicity correction is needed.
+    A test passes if (1) the one-sided Clark-West p is below 0.05 and the 95% interval of the R^2
+    gain over the baseline lies above zero, and (2) the same holds for the loss difference and R^2
+    gain over the same model built on untrained networks. Condition 1 is also reported alone. The
+    network is called useful for forecasting only if every test passes; since all are required, no
+    multiplicity correction is needed.
     """
-    passed = {}
+    improves, passed = {}, {}
     for baseline, results in tests.items():
         t = results[readout]
-        passed[baseline] = bool(t["clark_west"]["p"] < 0.05 and t["r2_gain"]["ci95"][0] > 0)
-    return {"readout": readout, "passed": passed, "useful_for_forecasting": all(passed.values())}
+        c = t["vs_untrained"]
+        improves[baseline] = bool(t["clark_west"]["p"] < 0.05 and t["r2_gain"]["ci95"][0] > 0)
+        beats_control = c["loss_difference"]["p"] < 0.05 and c["r2_gain"]["ci95"][0] > 0
+        passed[baseline] = bool(improves[baseline] and beats_control)
+    return {
+        "readout": readout,
+        "improves_on_baseline": improves,
+        "passed": passed,
+        "useful_for_forecasting": all(passed.values()),
+    }
 
 
 def compare_nll(data: dict, a: dict, b: dict, names: list[str], period: str, ec: dict) -> dict:
@@ -335,7 +362,16 @@ def evaluate(config: str | Path, period: str = "val", overrides: dict | None = N
     }
     tests = {
         b: {
-            f"{variant}/{r}": compare(data, runs, (b,), (b, r), core, period, ec)
+            f"{variant}/{r}": compare(
+                data,
+                runs,
+                (b,),
+                (b, r),
+                core,
+                period,
+                ec,
+                control=None if variant == "untrained" else readouts["untrained"],
+            )
             for variant, runs in readouts.items()
             for r in ("r1", "r2", "r3")
         }

@@ -26,7 +26,7 @@ The deliverable is a public repo, a reproducible report, and an interactive page
 | H1 | Mess3: residual stream linearly encodes the belief simplex | Held-out probe R² < 0.9, or no better than random-init control |
 | H2 | Synthetic regimes: residual stream linearly encodes the exact 3-regime posterior | Probe beats the 10-token (Markov-order) belief control by < 0.05 R² |
 | H3 | The encoding is **causal**, not just decodable | Steering along the belief direction does not shift next-token distribution as the update equations predict |
-| H4 | Real data: readout tracks the fitted-HMM posterior and carries information about future realized volatility | Readout adds no predictive power for 20-day forward realized vol beyond the HMM posterior (a second headline test against recent volatility is in §5, Phase 2) |
+| H4 | Real data: readout tracks the fitted-HMM posterior and carries information about future realized volatility | Readout adds no predictive power for 20-day forward realized vol beyond the HMM posterior, or no more than an untrained network's readout (a second headline test against recent volatility is in §5, Phase 2) |
 
 H4 is allowed to fail. "The transformer learned nothing the HMM didn't already have" is a valid, publishable result if it's tested rigorously.
 
@@ -126,7 +126,13 @@ loader removes test days unless they are explicitly requested.
   1. *H4:* HMM posterior plus readout vs. the HMM posterior alone.
   2. *Recent volatility:* trailing 1-, 5- and 22-day volatility (HAR) plus readout vs. trailing volatility alone.
 
-  Each passes only if the one-sided Clark–West p-value is below 0.05 and the 95% block-bootstrap interval of the out-of-sample R² gain lies above zero. H4 is judged by test 1 alone. The network is described as useful for volatility forecasting only if both pass; because both are required, they need no multiplicity correction.
+  Each passes only if both conditions hold:
+  - *Improves on the baseline:* the one-sided Clark–West p-value is below 0.05 and the 95% block-bootstrap interval of the out-of-sample R² gain lies above zero.
+  - *Improves on an untrained network:* the same baseline plus the readout of untrained networks (same architecture, seeds and probe procedure) has a higher loss, with a one-sided p-value below 0.05 for the daily loss difference (Newey–West) and a 95% interval of the R² gain above zero.
+
+  Results are reported with and without the second condition. H4 is judged by test 1 alone. The network is described as useful for volatility forecasting only if both pass; because both are required, they need no multiplicity correction.
+
+  *Deviation from the original design:* the untrained-network condition was added after validation-period results and before any test-period evaluation. On 1990–1999 untrained transformers passed both tests under the first condition alone, by a wider margin than the trained ones: a random network already mixes recent returns, and an imprecise probe passes that on.
 
   *Deviation from the original design:* test 2 was added after validation-period results and before any test-period evaluation. On 1990–1999 the HMM posterior forecasts volatility worse than trailing volatility does (standardized MSE 0.55 vs. 0.39), so improving on the HMM alone would be weak evidence. Clark–West replaces Diebold–Mariano because the compared forecasts are nested.
 - Event study: belief trajectories through Sep–Dec 2008 and Feb–Apr 2020. Measure how many days the crisis-regime posterior takes to exceed 0.5, compared with the HMM.
