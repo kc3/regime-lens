@@ -57,7 +57,19 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--other", default="runs/phase2_lstm")
     p.add_argument("--period", choices=("val", "test"), default="val")
     p.add_argument("--out", default="report/phase2")
+    p = sub.add_parser("market-figures", help="Phase 2 figures from the committed results")
+    p.add_argument("--report", default="report/phase2")
+    p.add_argument("--out", default="report/figures/phase2")
+    p.add_argument("--run", help="also export the US market's daily beliefs from this run")
     args = parser.parse_args(argv)
+    if args.cmd == "market-figures":
+        from regime_lens.market_figures import export_trajectories, make_all
+
+        if args.run:
+            export_trajectories(args.run, args.report)
+        for path in make_all(args.report, args.out):
+            print(path)
+        return
     if args.cmd == "market-power":
         from regime_lens.evaluate_market import estimate_power
 

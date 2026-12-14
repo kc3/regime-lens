@@ -16,7 +16,7 @@ Design, hypotheses and references: [`docs/DESIGN.md`](docs/DESIGN.md).
 |---|---|---|
 | 0 | Mess3 process: reproduce belief-state geometry in the residual stream | Complete |
 | 1 | Synthetic 3-regime return process with exact beliefs; causal steering test | Complete |
-| 2 | Daily returns for ~50 liquid ETFs; comparison with fitted HMM and GARCH baselines | Not started |
+| 2 | Daily returns of twelve market series from 1926; comparison with fitted HMM and GARCH baselines | Complete; H4 not supported |
 
 ## Phase 0 results
 
@@ -215,6 +215,111 @@ Metrics: [`phase1_b5`](report/phase1_b5/), [`phase1_b7`](report/phase1_b7/),
 [`phase1_b9`](report/phase1_b9/), [`phase1_b7_lstm`](report/phase1_b7_lstm/), [`phase1_seeds`](report/phase1_seeds/). Figures:
 [`report/figures/`](report/figures/).
 
+## Phase 2 results
+
+**H4 is not supported.** On 2000–2026 data, the trained transformer's regime readout improves
+20-day volatility forecasts by no more than the readout of an untrained network does. It tracks the
+posterior of a fitted HMM, and its next-token distribution carries volatility information that
+neither the HMM nor recent volatility has, but the three-regime readout does not capture it.
+
+**Setup.** Daily log returns of twelve series, the longest from 1926: the US stock market, five US
+industry portfolios, gold miners, the 10-year Treasury, gold and the dollar index (*trained*), plus
+developed ex-US and emerging markets (*transfer*, never used to train a network). Returns are
+tokenized into 7 quantile bins per series. Networks have the Phase 1 architectures and are
+pretrained on sequences simulated from HMMs fitted to the trained series, then trained on real
+data; five seeds each. Training data end in 1989, 1990–1999 is used for model selection and
+2000-01-01 to 2026-10-30 for the test. Forecasts are pooled ridge regressions on standardised log
+volatility over the next 20 days. Losses are averaged over seeds, series and five equally weighted
+asset groups for each date before testing.
+
+**Protocol.** The analysis was frozen in commit `1133350` before any test-period return was scored,
+and the test period was evaluated once. Three parts of the design were changed after seeing
+validation-period results and before the freeze: the recent-volatility test and the
+untrained-network condition were added, and one probe shared by all series was replaced by one per
+series. Reasons are given in [`docs/DESIGN.md`](docs/DESIGN.md).
+
+**Headline tests.** The network's readout is the three-regime belief decoded by a linear probe. A
+test passes only if adding it improves on the baseline *and* on the same model built from untrained
+networks (one-sided p < 0.05 and a 95% interval above zero for both). Values are reductions in
+forecast MSE.
+
+| Transformer readout added to | Gain over baseline | Gain over untrained network | Passed |
+|---|---|---|---|
+| HMM posterior (H4) | 1.4% [0.8, 1.9] | −0.0% [−2.3, 2.2] | No |
+| Recent volatility (trailing 1, 5 and 22 days) | 2.5% [1.2, 3.7] | −1.5% [−3.0, −0.0] | No |
+
+Without the untrained-network condition both tests would have passed. A random network already mixes
+recent returns, and an imprecise probe passes some of that on. In the power analysis, on 1980–1999
+errors, gains of 2.4% (H4) and 1.7% (recent volatility) are detected in 80% of simulated histories.
+The LSTM also fails both tests.
+
+![Forecast gain of each readout over its baseline and over an untrained network](report/figures/phase2/gains.png)
+
+**Secondary tests.** 5 of 24 pass after Holm adjustment, under the same two conditions:
+
+| Transformer readout | Added to | Series | Gain over baseline | Gain over untrained network |
+|---|---|---|---|---|
+| Variance implied by the next-token distribution | HMM | All trained | 21.7% [18.7, 24.7] | 21.7% [18.7, 24.6] |
+| Variance implied by the next-token distribution | Recent volatility | All trained | 5.0% [0.9, 8.2] | 5.0% [1.0, 8.2] |
+| Final-layer activations | HMM | All trained | 25.0% [19.9, 29.7] | 18.7% [15.5, 21.8] |
+| Regime belief | HMM | Treasury | 5.6% [3.9, 7.2] | 6.4% [3.7, 9.0] |
+| Regime belief | HMM | Gold | 2.4% [0.9, 4.0] | 9.3% [4.9, 13.3] |
+
+The HMM posterior is a weak volatility baseline (MSE 0.455, against 0.322 for recent volatility and
+for GARCH), so the second row is the most informative. That gain is not uniform: on days when the US
+market was between a peak and the following low, adding this readout raised its forecast error
+(0.66 to 0.71). The regime belief does not pass against any alternative HMM, GARCH, or on the
+transfer series.
+
+**Next-token prediction.** The transformer has a lower next-token loss than every baseline
+(difference in 10⁻³ nats/token; all Holm-adjusted p < 0.001): GARCH 8.1, pooled token HMM 7.4, EM
+token HMM 14.6, token HMM refitted every January 15.9, token HMM 23.0. Simulated pretraining helps:
+training on real data only is worse by 6.2, and pretraining alone by 10.3.
+
+**Regime tracking.** Agreement with the HMM's filtered posterior, which is itself a model estimate
+and not ground truth. Means over series and seeds:
+
+| Representation | R², trained series | Beyond-window R² (10 days) | R², transfer series | Beyond-window R² (10 days) |
+|---|---|---|---|---|
+| Belief from last 10 days (no model) | 0.909 | 0 (by definition) | 0.759 | 0 (by definition) |
+| Belief from last 20 days (no model) | 0.991 | n/a | 0.909 | n/a |
+| Shuffled-target probe | −0.27 | −15.5 | −0.14 | −5.3 |
+| Untrained transformer | 0.28 | −7.9 | 0.15 | −3.8 |
+| Trained transformer | 0.945 | 0.26 | 0.743 | −0.55 |
+| Untrained LSTM | 0.83 | −0.99 | 0.63 | −0.82 |
+| Trained LSTM | 0.965 | 0.52 | 0.894 | 0.42 |
+
+Tracking varies by market. The transformer recovers more than a 10-day window does for US equities,
+gold, the dollar and developed markets, but less for gold miners, the Treasury and emerging
+markets. Averaged over either group of series, no network matches a
+20-day window.
+
+![Regime tracking by market: R² and beyond-window R²](report/figures/phase2/tracking.png)
+
+**Declines and recoveries** (descriptive). US market falls of at least 20% from a previous high.
+The signal is on when the transformer's crisis belief exceeds 0.5, and calm is the first day that
+starts 20 consecutive days below 0.5. Delays are in trading days.
+
+| Peak | Low | Fall | First on, after peak | Share of decline on | Calm, after low | Old high regained, after low |
+|---|---|---|---|---|---|---|
+| 2000-03-24 | 2002-10-09 | 49% | 3 | 31% | 52 | 1,017 |
+| 2007-10-09 | 2009-03-09 | 55% | 33 | 42% | 63 | 750 |
+| 2018-09-20 | 2018-12-24 | 20% | 28 | 11% | 11 | 81 |
+| 2020-02-19 | 2020-03-23 | 34% | 9 | 65% | 91 | 94 |
+| 2021-11-08 | 2022-10-14 | 26% | 19 | 54% | 28 | 296 |
+
+The signal first appears before the low in every case, but it switches on and off during long
+declines. It is on for 3.8% of days outside these episodes (HMM: 4.7%). The HMM's timing is nearly
+the same, as expected of a probe fitted to it, so there is no evidence of earlier warning. Regimes
+are ordered by volatility: calm means lower volatility, not higher prices. The share of each decline
+was computed after the test evaluation and is exploratory.
+
+![Crisis-regime belief of the transformer and the HMM through each US decline](report/figures/phase2/declines.png)
+
+Metrics: [`report/phase2/`](report/phase2/) (test, validation and power), with data hashes, coverage
+and fitted HMMs in [`report/phase2_baselines/`](report/phase2_baselines/). Prices and returns are
+not redistributed.
+
 ## Method
 
 - **Ground truth.** Belief states come from the exact forward filter of the generating HMM.
@@ -258,6 +363,15 @@ src/regime_lens/
   figures.py          Report figures
   summarize.py        Comparison across Phase 1 runs
   seeds.py            Variation and comparisons across training seeds
+  data/               Market data download, parsing, time splits and the guarded test period
+  baselines/          Regime HMMs fitted to returns or tokens, and GARCH
+  processes/mixture.py  Mixture of token HMMs used for simulated pretraining
+  train_market.py     Phase 2 training: simulated, real, and simulated then real
+  forecast.py         Volatility targets, ridge forecasts and forecast-comparison tests
+  evaluate_market.py  Phase 2 evaluation: headline and secondary tests, probes, event study
+  events.py           Market declines, recoveries and crisis-belief timing
+  power.py            Detectable gain of the headline tests
+  market_figures.py   Phase 2 figures from the committed results
   cli.py              Command-line entry point
 configs/              Experiment configurations (YAML)
 report/               Committed metrics and figures, one directory per run
@@ -268,7 +382,7 @@ docs/DESIGN.md        Design document
 ## Usage
 
 Requires Python ≥ 3.11 and [uv](https://docs.astral.sh/uv/). Phase 0 runs on CPU; a GPU is recommended for
-Phase 1.
+Phases 1 and 2.
 
 ```bash
 uv sync
@@ -280,6 +394,22 @@ make summarize-phase1     # rebuild the cross-run comparison from committed metr
 make reproduce-phase1-seeds  # seeds 1–4 of every Phase 1 run; resumable (~7 h on a laptop GPU)
 make analyse-phase1-seeds    # rebuild the across-seed analysis from committed metrics
 ```
+
+Phase 2:
+
+```bash
+make phase2-baselines     # download market data and fit the HMMs
+make phase2-train         # all variants and seeds, both architectures; resumable
+make phase2-power         # detectable gain of the headline tests
+make phase2-validate      # score 1990–1999
+make phase2-test          # score 2000–2026
+make phase2-figures       # rebuild the figures from committed results
+```
+
+`make phase2-baselines` downloads from the Kenneth French Data Library, FRED and the Bank of
+England. The GLD and VEIEX files come from Yahoo Finance, which refuses scripted downloads; save them
+by hand as `data/raw/GLD.json` and `data/raw/VEIEX.json`. Hashes of the files used are in
+`report/phase2_baselines/data.json`; providers revise their data, so later downloads may differ.
 
 Single Phase 1 runs: `make reproduce-phase1-{b5,b7,b9,b7-lstm}`.
 
@@ -303,7 +433,9 @@ On native Windows, the PyPI `torch` wheel is CPU-only. For CUDA, run
 `pytest` covers the belief filter (against brute-force Bayes), sampler statistics, sequence
 enumeration, n-token-window beliefs, the tokenizer, causal masking and interventions. Monte Carlo
 estimators are checked against exact enumeration on Mess3. End-to-end runs cover Phase 0 and, with
-`configs/phase1_smoke.yaml`, the full Phase 1 pipeline for both architectures. CI runs `ruff` and the full test suite on every push and pull request.
+`configs/phase1_smoke.yaml`, the full Phase 1 pipeline for both architectures. Phase 2 tests run the
+pipeline on generated returns, check that no tokenizer, fit, feature or readout depends on later days,
+and check the forecast tests on planted signals and noise. CI runs `ruff` and the full test suite on every push and pull request.
 
 ## References
 

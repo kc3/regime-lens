@@ -2,7 +2,7 @@
 
 **Do small transformers learn market-regime beliefs, and can we read them out?**
 
-Status: Phases 0 and 1 complete · Dec 2026
+Status: Phases 0, 1 and 2 complete; H4 not supported. The interactive page is not built · Dec 2026
 Data: synthetic processes and public market data only
 
 ---
@@ -139,6 +139,7 @@ loader removes test days unless they are explicitly requested.
   - against each headline baseline: the variance implied by the network's next-token distribution (R2); ridge on final-layer activations (R3); the probe readout on the transfer series, on the US market alone and on each group alone; the LSTM's probe readout;
   - the probe readout against other baselines: the token HMM fitted by EM, the HMM refitted every January on all earlier data, the HMM on continuous returns, and GARCH.
 - **Frozen analysis:** the headline tests, the secondary family, the configs and the code that computes them were fixed before any test-period return was scored. The test period is evaluated once; anything added afterwards is labelled exploratory. Detectable gains (80% power, both conditions) are 2.4% for H4 and 1.7% for the recent-volatility test, assuming errors like those of 1980–1999 (`report/phase2/power_gpt.json`). Validation-period results are in `report/phase2/summary_val.json`; they also guided model selection and the design, so they are not evidence.
+- **Result:** neither headline test passes on 2000–2026. The readout improves on both baselines but not on an untrained network's readout (gain over it: −0.0% [−2.3, 2.2] for H4, −1.5% [−3.0, −0.0] for recent volatility). The variance implied by the next-token distribution, a secondary readout, adds 5.0% [0.9, 8.2] to recent volatility. Full results are in the README and `report/phase2/`.
 - **Source changes** (descriptive): the headline comparisons for gold and the dollar index are also reported separately before and after their data source changes.
 - **Next-token comparisons** form a separate Holm family: two-sided tests of the daily NLL difference between the main model and every other variant, the HMMs (fixed, EM, pooled, refitted yearly) and GARCH.
 - **Power:** before the test period is opened, pre-2000 forecast errors are resampled in 250-day blocks to the length of the test period, with a gain of known size planted in them (`power.py`). The smallest gain detected in 80% of histories is reported beside the results; a null result for a smaller gain is inconclusive.
@@ -174,9 +175,11 @@ regime-lens/
     figures.py      # per-run figures
     summarize.py    # comparison across Phase 1 runs
     seeds.py        # variation across training seeds
-    baselines/      # hmm.py, fit.py
+    baselines/      # hmm.py, garch.py, fit.py
     data/           # market data download, parsing, splits
-  configs/          # phase0.yaml, phase1_*.yaml, phase2.yaml
+    train_market.py, evaluate_market.py, forecast.py, power.py, events.py, market_figures.py
+                    # Phase 2 training, evaluation, tests, power, event study, figures
+  configs/          # phase0.yaml, phase1_*.yaml, phase2_*.yaml
   notebooks/        # analysis + figures only; no logic
   tests/
   report/           # generated figures + REPORT.md

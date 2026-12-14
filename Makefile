@@ -1,7 +1,8 @@
 .PHONY: test lint reproduce-phase0 reproduce-phase0-paper \
 	reproduce-phase1-b5 reproduce-phase1-b7 reproduce-phase1-b9 reproduce-phase1-b7-lstm \
 	reproduce-phase1 summarize-phase1 reproduce-phase1-seeds analyse-phase1-seeds \
-	phase2-baselines phase2-train phase2-power phase2-validate
+	phase2-baselines phase2-train phase2-power phase2-validate \
+	phase2-test phase2-figures
 
 test:
 	uv run pytest -q
@@ -101,3 +102,15 @@ phase2-validate:
 	uv run regime-lens market-evaluate --config configs/phase2_gpt.yaml
 	uv run regime-lens market-evaluate --config configs/phase2_lstm.yaml
 	uv run regime-lens market-summary --out report/phase2
+
+# Score the test period (2000-2026). The analysis is frozen: later changes are exploratory.
+phase2-test:
+	uv run regime-lens market-evaluate --config configs/phase2_gpt.yaml --period test
+	uv run regime-lens market-evaluate --config configs/phase2_lstm.yaml --period test
+	uv run regime-lens market-summary --period test --out report/phase2
+	cp runs/phase2_gpt/evaluation_test.json report/phase2/evaluation_test_gpt.json
+	cp runs/phase2_lstm/evaluation_test.json report/phase2/evaluation_test_lstm.json
+	uv run regime-lens market-figures --run runs/phase2_gpt
+
+phase2-figures:
+	uv run regime-lens market-figures
