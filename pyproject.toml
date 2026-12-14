@@ -1,6 +1,6 @@
 [project]
 name = "regime-lens"
-version = "0.1.0"
+version = "1.0.0"
 description = "Do small transformers learn market-regime beliefs? Probing belief-state geometry in the residual stream."
 readme = "README.md"
 authors = [{ name = "Kapil" }]
