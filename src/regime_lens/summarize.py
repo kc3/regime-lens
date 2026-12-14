@@ -108,7 +108,7 @@ def summarize(report_dirs: list[str | Path], out_dir: str | Path) -> list[Path]:
         _points(ax, pts, label, color, marker, off, filled)
     ax.axhline(1, color=GREY, lw=0.8)
     ax.set_yscale("log")
-    ax.set_ylabel("KL(target ‖ steered) ÷ KL(target ‖ unsteered)")
+    ax.set_ylabel("relative KL to target (1 = no effect)")
     ax.set_title("Steering at δ = 1, best layer", fontsize=10)
 
     for ax in axes:

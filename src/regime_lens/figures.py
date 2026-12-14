@@ -71,7 +71,7 @@ def belief_geometry(run_dir: Path, out: Path, min_position: int = 0) -> None:
     if "window_10" in d:
         window = d["window_10"][:, min_position:].reshape(-1, 3)
         panels.append((window, "Control: belief from last 10 tokens\n(no model)"))
-    fig, axes = plt.subplots(1, len(panels), figsize=(13 / 3 * len(panels), 4.6))
+    fig, axes = plt.subplots(1, len(panels), figsize=(13 / 3 * len(panels), 5 if regime else 4.6))
     for ax, (eta, title) in zip(axes, panels, strict=True):
         _scatter(ax, to_simplex_xy(eta), colors, title)
         if regime:
@@ -113,10 +113,10 @@ def layer_r2(run_dir: Path, out: Path, order: int = 3) -> None:
     ax.set_xticks(x, names)
     saturated = win > 0.95
     low = min(0.0, *trained_r2, *rand_r2)
-    ax.set_ylim(*((0.75, 1.01) if saturated else (low, 1.05)))
+    ax.set_ylim(*((0.75, 1.01) if saturated else (low, 1.3)))
     ax.set_ylabel("held-out R² (probe → true belief)")
     ax.set_title("Plain R²: saturated — controls score ~0.99 too" if saturated else "Plain R²")
-    ax.legend(fontsize=8, loc="lower right")
+    ax.legend(fontsize=8, loc="lower right" if saturated else "upper left")
 
     ax = axes[1]
     keep = [i for i, n in enumerate(names) if n != "embed"]  # embed only sees 1 token
@@ -184,8 +184,8 @@ def training_curve(run_dir: Path, out: Path) -> None:
         axes[1].legend(fontsize=7)
     axes[1].set_xlabel("context length (tokens seen)")
     axes[1].set_ylabel("KL(Bayes ‖ model), nats")
-    kind = "Monte Carlo" if mc else "Exact"
-    axes[1].set_title(f"{kind} KL to Bayes-optimal by position (mean {kl['kl_mean']:.1e})")
+    kind, sep = ("Monte Carlo", "\n") if mc else ("Exact", " ")
+    axes[1].set_title(f"{kind} KL to Bayes-optimal by position{sep}(mean {kl['kl_mean']:.1e})")
     fig.tight_layout()
     fig.savefig(out, dpi=200)
     plt.close(fig)
@@ -226,8 +226,8 @@ def steering(run_dir: Path, out: Path, target: str = "reachable") -> None:
     handles, labels = axes[0, 0].get_legend_handles_labels()
     fig.legend(handles, labels, loc="lower center", ncol=4, fontsize=8, frameon=False)
     fig.suptitle(
-        f"Steering to {target} beliefs at one position ({m['n_sequences']:,} held-out sequences, "
-        "95% CI; theory reached at 1 in the bottom row)",
+        f"Steering to {target} beliefs at one position\n"
+        f"({m['n_sequences']:,} held-out sequences; bands are 95% CI)",
         fontsize=11,
     )
     fig.tight_layout(rect=(0, 0.05, 1, 1))
