@@ -51,3 +51,11 @@ finetune:
   warmup: 2
   eval_every: 5
   patience: 10
+
+evaluate:
+  baseline: [hmm]
+  alphas: [0.0001, 0.01, 1.0]
+  window_orders: [5]
+  lags: 60
+  block: 60
+  n_boot: 100

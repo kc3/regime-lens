@@ -28,3 +28,11 @@ finetune:                 # real windows; lr and weight_decay are grids, tuned o
   warmup: 100
   eval_every: 50
   patience: 1000          # stop after this many steps without a better validation NLL
+
+evaluate:
+  baseline: [hmm]         # belief features the readout has to improve on
+  alphas: [0.000001, 0.00001, 0.0001, 0.001, 0.01, 0.1, 1.0, 10.0]
+  window_orders: [10, 20]
+  lags: 60                # Newey-West; 19 gives ~10% false positives on 20-day overlapping targets
+  block: 120              # days per bootstrap block
+  n_boot: 5000
