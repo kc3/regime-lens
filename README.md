@@ -316,6 +316,11 @@ was computed after the test evaluation and is exploratory.
 
 ![Crisis-regime belief of the transformer and the HMM through each US decline](report/figures/phase2/declines.png)
 
+**Interactive page.** [`web/index.html`](web/index.html) animates the daily beliefs of the
+transformer, the HMM and an untrained network for the US market on the probability simplex, by
+decline or over the whole test period. It is a static page without dependencies and opens directly
+from a local copy of the repository.
+
 Metrics: [`report/phase2/`](report/phase2/) (test, validation and power), with data hashes, coverage
 and fitted HMMs in [`report/phase2_baselines/`](report/phase2_baselines/). Prices and returns are
 not redistributed.
@@ -372,10 +377,12 @@ src/regime_lens/
   events.py           Market declines, recoveries and crisis-belief timing
   power.py            Detectable gain of the headline tests
   market_figures.py   Phase 2 figures from the committed results
+  web.py              Data export for the interactive page
   cli.py              Command-line entry point
 configs/              Experiment configurations (YAML)
 report/               Committed metrics and figures, one directory per run
 tests/                Unit tests and an end-to-end smoke test
+web/                  Interactive page: regime beliefs on the simplex, 2000–2026
 docs/DESIGN.md        Design document
 ```
 
@@ -404,6 +411,7 @@ make phase2-power         # detectable gain of the headline tests
 make phase2-validate      # score 1990–1999
 make phase2-test          # score 2000–2026
 make phase2-figures       # rebuild the figures from committed results
+make phase2-web           # rebuild the data of the interactive page
 ```
 
 `make phase2-baselines` downloads from the Kenneth French Data Library, FRED and the Bank of

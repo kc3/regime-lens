@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regime beliefs through US market declines</title>
+<meta name="description" content="Daily regime beliefs of a small transformer and a hidden Markov model for the US stock market, 2000–2026.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>Regime beliefs through US market declines</h1>
+    <p>Each day, a small transformer and a hidden Markov model (HMM) judge whether the US stock market
+      is calm, volatile or in crisis. The closer a dot is to a corner, the stronger the belief in that
+      regime. The two nearly coincide: the transformer tracks the HMM but gives no earlier warning.</p>
+  </header>
+
+  <div class="controls">
+    <div class="episodes" role="group" aria-label="Period" id="episodes"></div>
+    <div class="sources" role="group" aria-label="Show" id="sources"></div>
+  </div>
+
+  <div class="player">
+    <button id="play" type="button">Play</button>
+    <input id="slider" type="range" min="0" step="1" aria-label="Date">
+    <output id="date" for="slider"></output>
+    <label class="speed">Speed
+      <select id="speed">
+        <option value="8">Slow</option>
+        <option value="20" selected>Normal</option>
+        <option value="60">Fast</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="plots">
+    <figure>
+      <figcaption>Belief on this date, with the 30 trading days before it</figcaption>
+      <svg id="simplex" viewBox="0 0 400 372" role="img" aria-label="Regime belief triangle"></svg>
+    </figure>
+    <figure class="wide">
+      <figcaption>Crisis belief over time; shaded from market peak to low</figcaption>
+      <div class="chart"><svg id="chart" role="img" aria-label="Crisis belief over time"></svg>
+        <div id="tip" hidden></div></div>
+    </figure>
+  </div>
+
+  <div class="tables">
+    <table>
+      <caption id="today"></caption>
+      <thead><tr><th scope="col">Model</th><th scope="col">Calm</th><th scope="col">Volatile</th><th scope="col">Crisis</th></tr></thead>
+      <tbody id="values"></tbody>
+    </table>
+    <table id="timing">
+      <caption id="episode"></caption>
+      <thead><tr><th scope="col">Model</th><th scope="col">Crisis first above 50%,<br>trading days after peak</th><th scope="col">Calm again,<br>trading days after low</th></tr></thead>
+      <tbody id="delays"></tbody>
+    </table>
+  </div>
+
+  <section class="notes">
+    <h2>How to read this</h2>
+    <ul>
+      <li>Regimes are ordered by volatility. Calm means smaller daily moves, not higher prices.</li>
+      <li>The transformer's belief is read from its activations by a linear probe fitted to the HMM's
+        own beliefs on data before 1990, so agreement between the two is expected and is not
+        independent evidence. The line shown is the mean of five training runs.</li>
+      <li>The untrained network has the same architecture and probe, but random weights.</li>
+      <li>“Calm again” is the first day after the low that starts 20 trading days in a row with a crisis
+        belief below 50%. Peaks and lows are known only with hindsight; no model sees them.</li>
+      <li>Every day shown comes after the data used to train the models. Probe outputs slightly
+        outside the triangle are moved to its edge.</li>
+      <li>In the formal test, the transformer's regime belief did not improve volatility forecasts more
+        than an untrained network's did.
+        <a href="https://github.com/kc3/regime-lens#phase-2-results">Full results and method</a></li>
+    </ul>
+  </section>
+</main>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -61,7 +61,16 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--report", default="report/phase2")
     p.add_argument("--out", default="report/figures/phase2")
     p.add_argument("--run", help="also export the US market's daily beliefs from this run")
+    p = sub.add_parser("market-web", help="export daily regime beliefs for the page in web/")
+    p.add_argument("--config", default="configs/phase2_gpt.yaml")
+    p.add_argument("--report", default="report/phase2")
+    p.add_argument("--out", default="web/data.js")
     args = parser.parse_args(argv)
+    if args.cmd == "market-web":
+        from regime_lens.web import export
+
+        export(args.config, args.report, args.out)
+        return
     if args.cmd == "market-figures":
         from regime_lens.market_figures import export_trajectories, make_all
 

@@ -2,7 +2,7 @@
 	reproduce-phase1-b5 reproduce-phase1-b7 reproduce-phase1-b9 reproduce-phase1-b7-lstm \
 	reproduce-phase1 summarize-phase1 reproduce-phase1-seeds analyse-phase1-seeds \
 	phase2-baselines phase2-train phase2-power phase2-validate \
-	phase2-test phase2-figures
+	phase2-test phase2-figures phase2-web
 
 test:
 	uv run pytest -q
@@ -114,3 +114,7 @@ phase2-test:
 
 phase2-figures:
 	uv run regime-lens market-figures
+
+# Export the US market's daily regime beliefs for web/index.html. Requires the trained networks.
+phase2-web:
+	uv run regime-lens market-web
