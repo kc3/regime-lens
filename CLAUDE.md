@@ -7,7 +7,7 @@ Design, hypotheses and phase plans: `docs/DESIGN.md`. Read §5–6 before starti
 - `uv sync` — install. Python ≥ 3.11.
 - `make test` — unit tests + end-to-end smoke run (CPU, ~20 s). Must pass before every commit.
 - `make lint` — `ruff check` + `ruff format --check`. Must pass before every commit.
-- `uv run regime-lens {train,probe,figures} --config configs/<exp>.yaml [--set key=value ...]`
+- `uv run regime-lens {train,probe,steer,figures} --config configs/<exp>.yaml [--set key=value ...]`
 - `make reproduce-<exp>` — full run for an experiment; copies metrics to `report/<exp>/`.
 
 ## Hardware

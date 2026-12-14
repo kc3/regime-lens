@@ -6,7 +6,7 @@ Regime Lens measures whether small transformers trained on next-token prediction
 Bayesian belief state of the hidden Markov process that generated their data, and whether that
 result extends to regime-switching models of market returns. It builds on
 [Shai et al. (NeurIPS 2024)](https://arxiv.org/abs/2405.15943), adding stricter controls and
-exact optimality measures, with a causal test planned for Phase 1.
+optimality measures against the exact Bayes filter, and a causal steering test.
 
 Design, hypotheses and references: [`docs/DESIGN.md`](docs/DESIGN.md).
 
@@ -15,7 +15,7 @@ Design, hypotheses and references: [`docs/DESIGN.md`](docs/DESIGN.md).
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Mess3 process: reproduce belief-state geometry in the residual stream | Complete |
-| 1 | Synthetic 3-regime return process with exact beliefs; causal steering test | Not started |
+| 1 | Synthetic 3-regime return process with exact beliefs; causal steering test | Complete |
 | 2 | Daily returns for ~50 liquid ETFs; comparison with fitted HMM and GARCH baselines | Not started |
 
 ## Phase 0 results
@@ -81,22 +81,125 @@ size are indicative rather than established.
 Figures: [`report/figures/phase0_paper/`](report/figures/phase0_paper/). Metrics:
 [`report/phase0_paper/`](report/phase0_paper/).
 
+## Phase 1 results
+
+**Setup.** A 3-regime Gaussian HMM of daily returns (calm, volatile, crisis; σ = 0.6%, 1.2%, 3.0%)
+with sticky transitions (diagonal 0.995, 0.98, 0.97). Parameters are set by hand at magnitudes
+typical of models fitted to S&P 500 returns; they are not fitted here. Returns are tokenized into
+B ∈ {5, 7, 9} quantile bins, which induces an exact token-level HMM with T⁽ᵇ⁾ = A · diag(E[:, b]).
+The transformer has the Phase 0 architecture with context 256 (217k parameters). The LSTM has 2
+layers of width 116 (219k parameters). Each model is trained for 30k steps of batch size 128 on
+freshly sampled sequences. Enumeration is infeasible at this context length, so all metrics are
+Monte Carlo estimates on held-out sequences; brackets are 95% confidence intervals. Probe and KL
+metrics in the tables use positions with more than 10 tokens of context.
+
+**Predictive optimality.** KL(Bayes-optimal ‖ predictor), 10⁻⁴ nats/token, 4,096 sequences:
+
+| Predictor | B = 5 | B = 7 | B = 9 | B = 7, LSTM |
+|---|---|---|---|---|
+| Model | 0.91 [0.89, 0.93] | 1.32 [1.29, 1.36] | 0.69 [0.67, 0.71] | 0.076 [0.074, 0.077] |
+| Optimal given last 20 tokens | 16.7 | 14.0 | 11.7 | 14.0 |
+| Optimal given last 10 tokens | 71.6 | 74.0 | 72.2 | 74.0 |
+| No context (stationary distribution) | 533 | 777 | 940 | 777 |
+
+**Belief-state decoding (H2).** Probes are scored on 1,000 held-out sequences.
+
+| Representation | B = 5 | B = 7 | B = 9 | B = 7, LSTM |
+|---|---|---|---|---|
+| *R²* | | | | |
+| Belief from last 10 tokens (no model) | 0.763 | 0.821 | 0.853 | 0.821 |
+| Belief from last 20 tokens (no model) | 0.937 | 0.964 | 0.975 | 0.964 |
+| Shuffled-target probe | −0.003 | 0.021 | 0.006 | 0.024 |
+| Untrained network, all layers | 0.568 | 0.520 | 0.515 | 0.768 |
+| Trained network, final layer | 0.990 | 0.991 | 0.993 | 0.9997 |
+| Trained network, all layers | 0.996 | 0.997 | 0.998 | 0.9998 |
+| *Beyond-window R² (10 tokens)* | | | | |
+| Untrained network, all layers | −0.82 | −1.68 | −2.31 | −0.30 |
+| Trained network, final layer | 0.957 [0.956, 0.958] | 0.948 [0.946, 0.950] | 0.953 [0.952, 0.954] | 0.999 |
+| Trained network, all layers | 0.985 [0.984, 0.986] | 0.980 [0.979, 0.981] | 0.989 [0.988, 0.989] | 0.999 |
+| *Beyond-window R² (20 tokens)* | | | | |
+| Trained network, all layers | 0.945 [0.942, 0.947] | 0.904 [0.899, 0.909] | 0.936 [0.932, 0.939] | 0.996 |
+
+H2 is supported at every B: the all-layer probe exceeds the 10-token window control by 0.15–0.23
+R², against a falsification threshold of 0.05. (A 20-token window leaves less than 0.05 R² to gain
+at B = 7 and 9, so that control is read through beyond-window R².) Decoding quality does not vary
+systematically with B.
+
+![Belief geometry at B = 7: ground truth, trained-network probe, untrained-network probe, 10-token window](report/figures/phase1_b7/belief_geometry.png)
+
+![Probe R² and beyond-window R² by layer at B = 7](report/figures/phase1_b7/probe_r2_by_layer.png)
+
+**Causal steering (H3).** The activation at one position and layer is shifted towards a target
+belief taken from another held-out sequence, and the next-token distribution is compared with the
+one the belief equations assign to the target. The table gives relative KL at full strength (δ = 1):
+KL(target ‖ steered) / KL(target ‖ unsteered), where 1 means no effect and 0 an exact match.
+
+| Steering direction | B = 5 | B = 7 | B = 9 | B = 7, LSTM |
+|---|---|---|---|---|
+| *Final layer* | | | | |
+| Probe pseudo-inverse | 0.993 | 0.997 | 0.982 | 1.000 |
+| Belief → activation regression | 0.028 [0.025, 0.030] | 0.037 [0.034, 0.039] | 0.042 [0.039, 0.045] | 0.002 |
+| Random, norm matched to regression | 0.609 | 0.650 | 0.615 | 1.012 |
+| *Preceding layer* | | | | |
+| Belief → activation regression | 0.200 | 0.121 | 0.026 | 0.654 |
+| Random, norm matched to regression | 0.888 | 0.896 | 0.849 | 0.994 |
+
+The outcome depends on the steering direction:
+
+- **Probe pseudo-inverse**, the form specified in the original design, has almost no effect. It
+  moves the probe's reading to the target by construction, but with a shift of about 1–4% of the
+  activation norm, along directions nearly orthogonal to those in which activations vary with the
+  belief (largest cosine 0.12–0.18 in the transformers). H3 is not supported in this form.
+- **Belief → activation regression** moves predictions to the target as the update equations
+  require: the achieved probability shift is 0.99–1.01 of the predicted one at the final layer.
+  This direction was added to the design before any steering results were computed. In this form
+  H3 is supported at the final layer, and largely at the preceding transformer layer.
+
+Two limits apply. The final layer feeds the readout directly, so it is the least demanding test;
+effects weaken towards the input (relative KL 0.84–0.87 at block0), where the shifted position can
+still be overridden by unmodified earlier positions. Large random shifts at the final transformer
+layer also lower the KL to 0.61–0.65, so the regression result should be read against that control.
+
+![Steering curves by layer at B = 7](report/figures/phase1_b7/steering.png)
+
+**Architecture ablation.** The LSTM matched in parameter count encodes the same belief geometry
+more precisely, and its KL to the Bayes-optimal predictor is 17 times lower. A
+plausible reason, not tested here, is that a recurrent update has the same form as the belief
+filter, whereas the transformer must approximate it by attending over the context.
+
+![Comparison across runs: belief decoding, predictive optimality, steering](report/figures/phase1_summary/summary.png)
+
+Each configuration was trained with a single seed. The intervals cover evaluation sampling only, not
+variation between training runs, so differences between B values are indicative.
+
+Metrics: [`phase1_b5`](report/phase1_b5/), [`phase1_b7`](report/phase1_b7/),
+[`phase1_b9`](report/phase1_b9/), [`phase1_b7_lstm`](report/phase1_b7_lstm/). Figures:
+[`report/figures/`](report/figures/).
+
 ## Method
 
 - **Ground truth.** Belief states come from the exact forward filter of the generating HMM.
   Tests check the filter against brute-force summation over hidden-state paths.
-- **Optimality.** Optimal loss and KL to the Bayes-optimal predictor are computed by enumerating
-  every input sequence, not by sampling. Validation loss is reported as a paired gap: model loss
+- **Optimality.** In Phase 0, optimal loss and KL to the Bayes-optimal predictor are computed by
+  enumerating every input sequence. In Phase 1 they are Monte Carlo estimates: contexts are sampled,
+  and the KL over the next token is computed in closed form given each context. Confidence intervals
+  use one value per sequence, because positions within a sequence are correlated. Validation loss is reported as a paired gap: model loss
   minus Bayes-filter loss on the same sequences.
 - **Probes.** Standardised ridge regression from each layer's residual stream, and from all
   layers concatenated, to the belief vector. The regularisation strength is chosen by
   cross-validation. Train and test sets are split by sequence.
 - **Controls.** Each probe is reported alongside (a) the same probe on an untrained network of
   identical architecture, (b) a probe fitted to shuffled targets and (c) the belief computed from
-  only the last *n* tokens (n = 1, 2, 3).
+  only the last *n* tokens (n = 1, 2, 3 in Phase 0; 1, 2, 5, 10, 20 in Phase 1).
 - **Beyond-window R².** 1 − Σ‖η − η̂‖² / Σ‖η − η⁽ⁿ⁾‖², where η is the true belief, η̂ the probe
   output and η⁽ⁿ⁾ the belief from the last *n* tokens. It is scored only at positions with more
-  than *n* tokens of context.
+  than *n* tokens of context. Phase 1 intervals are bootstrapped over sequences.
+- **Steering.** With the probe written as η̂ = W h + b, the activation h is shifted by
+  δ · D (η_target − η̂) at one position. D is either the pseudo-inverse W⁺ or the least-squares map
+  from beliefs to activations fitted on the probe's training set. The reference distribution is
+  P(x | η) = η T⁽ˣ⁾ 𝟙 at η = η̂ + δ (η_target − η̂), projected onto the simplex by clipping and
+  renormalising. Each direction is paired with a random direction of equal norm. Simplex-vertex
+  targets are reported in the metrics files.
 
 ## Repository structure
 
@@ -105,10 +208,16 @@ src/regime_lens/
   processes/hmm.py    Edge-emitting HMM: sampling, exact belief filter, sequence enumeration,
                       optimal loss by position, n-token-window beliefs
   processes/mess3.py  Mess3 process
+  processes/regime_hmm.py  Gaussian regime-switching returns and the induced token-level HMM
+  tokenize.py         Quantile tokenizer
   models/gpt.py       Decoder-only transformer with residual-stream cache and intervention hooks
+  models/lstm.py      Stacked LSTM with the same interface
+  metrics.py          Monte Carlo optimality metrics and confidence intervals
   train.py            Training loop with paired-gap validation
   probe.py            Probes, controls, beyond-window R², exact KL to Bayes-optimal
+  steer.py            Causal steering test
   figures.py          Report figures
+  summarize.py        Comparison across Phase 1 runs
   cli.py              Command-line entry point
 configs/              Experiment configurations (YAML)
 report/               Committed metrics and figures, one directory per run
@@ -118,14 +227,19 @@ docs/DESIGN.md        Design document
 
 ## Usage
 
-Requires Python ≥ 3.11 and [uv](https://docs.astral.sh/uv/). A GPU is optional; Phase 0 runs on CPU.
+Requires Python ≥ 3.11 and [uv](https://docs.astral.sh/uv/). Phase 0 runs on CPU; a GPU is recommended for
+Phase 1.
 
 ```bash
 uv sync
 make test                 # unit tests and end-to-end smoke run (~20 s, CPU)
 make reproduce-phase0     # train, probe and regenerate figures (~13 min on 2 CPU cores)
 make reproduce-phase0-paper  # paper training setup: 10⁶ SGD steps (~35 min on a laptop GPU; ~4 h on CPU)
+make reproduce-phase1     # all four Phase 1 runs, sequentially (~105 min on a laptop GPU)
+make summarize-phase1     # rebuild the cross-run comparison from committed metrics
 ```
+
+Single Phase 1 runs: `make reproduce-phase1-{b5,b7,b9,b7-lstm}`.
 
 The CLI exposes each stage separately. Config values can be overridden with `--set`:
 
@@ -133,6 +247,7 @@ The CLI exposes each stage separately. Config values can be overridden with `--s
 uv run regime-lens train   --config configs/phase0.yaml [--set train.steps=5000]
 uv run regime-lens probe   --config configs/phase0.yaml
 uv run regime-lens figures --config configs/phase0.yaml --out report/figures/phase0
+uv run regime-lens steer   --config configs/phase1_b7.yaml   # Phase 1; requires train and probe
 ```
 
 Run outputs (checkpoint, metrics, probe predictions) are written to `runs/<experiment>/`, which
@@ -144,8 +259,9 @@ On native Windows, the PyPI `torch` wheel is CPU-only. For CUDA, run
 ## Testing
 
 `pytest` covers the belief filter (against brute-force Bayes), sampler statistics, sequence
-enumeration, n-token-window beliefs, causal masking, interventions, and an end-to-end
-train → probe → figures run. CI runs `ruff` and the full test suite on every push and pull request.
+enumeration, n-token-window beliefs, the tokenizer, causal masking and interventions. Monte Carlo
+estimators are checked against exact enumeration on Mess3. End-to-end runs cover Phase 0 and, with
+`configs/phase1_smoke.yaml`, the full Phase 1 pipeline for both architectures. CI runs `ruff` and the full test suite on every push and pull request.
 
 ## References
 

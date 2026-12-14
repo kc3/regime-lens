@@ -2,7 +2,7 @@
 
 **Do small transformers learn market-regime beliefs, and can we read them out?**
 
-Status: Phase 0 complete · Dec 2026
+Status: Phases 0 and 1 complete · Dec 2026
 Data: synthetic processes and public market data only
 
 ---
@@ -24,7 +24,7 @@ The deliverable is a public repo, a reproducible report, and an interactive page
 | ID | Hypothesis | Falsified if |
 |---|---|---|
 | H1 | Mess3: residual stream linearly encodes the belief simplex | Held-out probe R² < 0.9, or no better than random-init control |
-| H2 | Synthetic regimes: residual stream linearly encodes the exact 3-regime posterior | Probe beats the n-gram (Markov-order) belief control by < 0.05 R² |
+| H2 | Synthetic regimes: residual stream linearly encodes the exact 3-regime posterior | Probe beats the 10-token (Markov-order) belief control by < 0.05 R² |
 | H3 | The encoding is **causal**, not just decodable | Steering along the belief direction does not shift next-token distribution as the update equations predict |
 | H4 | Real data: readout tracks the fitted-HMM posterior and carries information about future realized volatility | Readout adds no predictive power for 20-day forward realized vol beyond the HMM posterior |
 
@@ -65,16 +65,20 @@ T⁽ᵇ⁾ = A · diag(E[:, b])
 
 ### Phase 1 — Synthetic regime switching
 
-- Generator: 3-regime Gaussian HMM, with parameters loosely taken from an HMM fitted to S&P 500 daily returns (so the synthetic world is realistic). Sticky transitions (diagonal ≈ 0.97–0.995).
+- Generator: 3-regime Gaussian HMM, with parameters set by hand at magnitudes typical of HMMs fitted to S&P 500 daily returns (no market data is used in this phase). Sticky transitions (diagonal ≈ 0.97–0.995).
 - Tokenizer: B ∈ {5, 7, 9} quantile bins fitted on the training data. Ablate B.
-- Context length: 128–256 tokens. Regimes persist for weeks, so short contexts can't identify them.
+- Context length: 256 tokens. Regimes persist for weeks, so short contexts can't identify them.
 - Ground truth: exact token-level forward filter (§4).
+- Optimality: enumeration is infeasible at this context length, so optimal loss and KL to the Bayes-optimal predictor are Monte Carlo estimates with 95% confidence intervals over independent sequences (`metrics.method: monte_carlo`). Optimal predictors restricted to the last n tokens give the reference scale.
 - **Controls (essential):**
   - *Random-init network*: same architecture, untrained.
-  - *Markov-order-n belief*: the posterior computed from only the last n tokens (n = 1, 2, 5, 10). If the probe fits these as well as the full belief, the model is acting as an n-gram rather than a belief tracker.
+  - *Markov-order-n belief*: the posterior computed from only the last n tokens (n = 1, 2, 5, 10, 20). H2 is scored against n = 10; a 20-token window leaves less than 0.05 R² to gain at B = 7 and 9, so it is read through beyond-window R². If the probe fits these as well as the full belief, the model is acting as an n-gram rather than a belief tracker.
   - *Shuffled-target control*: probe trained on permuted beliefs.
-- **Architecture ablation:** train an LSTM of matched size. Riechers et al. 2025 report the same geometry across RNNs, LSTMs and transformers, so this is a cheap replication.
+- **Architecture ablation:** train an LSTM of matched parameter count at B = 7. Riechers et al. 2025 report the same geometry across RNNs, LSTMs and transformers, so this is a cheap replication.
 - **Causal test (H3):** add δ·W⁺(η_target − η_current) to the residual stream at the best layer, then compare the model's next-token distribution with the theoretical η_target T⁽ˣ⁾ 𝟙. Report the KL divergence as a function of δ.
+  - One position per sequence is steered, at every layer, with η_current taken as the probe's reading. Targets are beliefs reached by other held-out sequences; simplex vertices are reported separately.
+  - A second direction is tested alongside W⁺: the least-squares map from beliefs to activations. W⁺ is the smallest shift that changes the probe's reading, which need not be a direction the network uses. Each direction has a random control of equal norm.
+- **Outcome:** H2 is supported at every B. H3 is not supported for the W⁺ direction, which leaves predictions almost unchanged, and is supported for the regression direction in the late layers. Decodability along the probe direction is therefore not evidence of causal use. Numbers are in the README.
 
 ### Phase 2 — Real market data
 
@@ -99,6 +103,7 @@ T⁽ᵇ⁾ = A · diag(E[:, b])
 ## 6. Probing methodology
 
 - **Activations:** collect `resid_post` at every layer and position via the model's own residual-stream cache (`GPT.forward(..., cache=True)`). *Implementation note: a small plain-PyTorch GPT replaced TransformerLens so every probed activation is explicit and CI stays light.*
+- **Memory at long context:** Phase 1 probes are fitted on 64 random positions per training sequence and scored on all positions of the test sequences.
 - **Probe:** ridge regression from activations to η (K-dim, simplex-constrained post hoc by clipping and renormalizing). Choose λ by validation.
 - **Metrics:** R², RMSE, and mean KL(η_true ‖ η_probe).
 - **Positions:** discard the first ~10 positions when reporting headline numbers. Beliefs haven't synchronized yet there, and including them inflates the variance explained by trivial structure. Report the full curve over positions separately.
@@ -110,11 +115,14 @@ T⁽ᵇ⁾ = A · diag(E[:, b])
 regime-lens/
   src/regime_lens/
     processes/      # mess3.py, regime_hmm.py — generators + exact belief filters
-    tokenize.py     # quantile binning, per-asset tokenizers
+    tokenize.py     # quantile binning (per-asset tokenizers in Phase 2)
     models/         # gpt.py (plain PyTorch, residual cache + interventions), lstm.py
     train.py        # YAML config–driven training loop
     probe.py        # activation capture, ridge probes, controls
+    metrics.py      # Monte Carlo optimality metrics, confidence intervals
     steer.py        # causal interventions (H3)
+    figures.py      # per-run figures
+    summarize.py    # comparison across Phase 1 runs
     baselines/      # hmm_baseline.py, garch.py
     data/           # market data download + caching (parquet)
   configs/          # phase0.yaml, phase1_*.yaml, phase2.yaml
