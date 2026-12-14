@@ -42,7 +42,15 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("baselines", help="fit the Phase 2 regime HMMs (no test-period data)")
     p.add_argument("--spec", default="configs/phase2_data.yaml")
     p.add_argument("--out", default="report/phase2_baselines")
+    p = sub.add_parser("market-train", help="train every Phase 2 variant and seed of a config")
+    p.add_argument("--config", required=True)
+    p.add_argument("--set", nargs="*", default=[], metavar="KEY=VALUE")
     args = parser.parse_args(argv)
+    if args.cmd == "market-train":
+        from regime_lens.train_market import run_market_training
+
+        run_market_training(args.config, _parse_overrides(args.set))
+        return
     if args.cmd == "data":
         from regime_lens.data.panel import load_spec
         from regime_lens.data.sources import download

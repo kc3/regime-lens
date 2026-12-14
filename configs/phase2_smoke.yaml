@@ -1,0 +1,53 @@
+# Phase 2 smoke config: generated returns, tiny model, CPU, no network access. Used by tests/.
+output_dir: runs/phase2_smoke
+baselines: runs/phase2_smoke/baselines
+seeds: [0]
+min_position: 10
+
+data:
+  n_bins: 5
+  train_end: "1989-12-31"
+  val_end: "1999-12-31"
+  test_end: "2005-12-31"
+  series:
+    a: {group: equity, role: trained}
+    b: {group: equity, role: trained}
+    c: {group: bonds, role: trained}
+    d: {group: other, role: transfer}
+  hmm: {n_starts: 2, seed: 0}
+  simulated:
+    seed: 0
+    start: "1980-01-01"
+    end: "2005-12-31"
+    mu: [0.0005, 0.0, -0.0015]
+    sigma: [0.005, 0.012, 0.030]
+    transition:
+      - [0.985, 0.012, 0.003]
+      - [0.015, 0.970, 0.015]
+      - [0.010, 0.030, 0.960]
+
+model:
+  arch: gpt
+  n_ctx: 32
+  d_model: 16
+  n_layers: 2
+  n_heads: 1
+  d_mlp: 32
+
+pretrain:
+  steps: 20
+  batch_size: 16
+  lr: 0.001
+  warmup: 5
+  log_every: 10
+  sample_chunk: 4
+  eval_seqs: 64
+
+finetune:
+  steps: 10
+  batch_size: 16
+  lr: [0.001]
+  weight_decay: [0.0, 0.1]
+  warmup: 2
+  eval_every: 5
+  patience: 10

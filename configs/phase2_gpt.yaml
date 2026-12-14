@@ -1,0 +1,33 @@
+# Phase 2 — transformer, same architecture as phase1_b7.yaml. Data, splits and baselines: phase2_data.yaml.
+output_dir: runs/phase2_gpt
+data: configs/phase2_data.yaml
+baselines: report/phase2_baselines
+seeds: [0, 1, 2, 3, 4]
+min_position: 10
+
+model:
+  arch: gpt
+  n_ctx: 256
+  d_model: 64
+  n_layers: 4
+  n_heads: 1
+  d_mlp: 256
+
+pretrain:                 # simulated sequences from the trained series' fitted token HMMs
+  steps: 30000
+  batch_size: 128
+  lr: 0.001
+  warmup: 500
+  log_every: 1000
+  sample_chunk: 64        # batches sampled per generator call
+  eval_seqs: 4096
+  compile: reduce-overhead  # CUDA only; ignored on CPU
+
+finetune:                 # real windows; lr and weight_decay are grids, tuned on seed 0
+  steps: 5000
+  batch_size: 128
+  lr: [0.0001, 0.0003, 0.001]
+  weight_decay: [0.0, 0.1]
+  warmup: 100
+  eval_every: 50
+  patience: 1000          # stop after this many steps without a better validation NLL

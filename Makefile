@@ -1,7 +1,7 @@
 .PHONY: test lint reproduce-phase0 reproduce-phase0-paper \
 	reproduce-phase1-b5 reproduce-phase1-b7 reproduce-phase1-b9 reproduce-phase1-b7-lstm \
 	reproduce-phase1 summarize-phase1 reproduce-phase1-seeds analyse-phase1-seeds \
-	phase2-baselines
+	phase2-baselines phase2-train
 
 test:
 	uv run pytest -q
@@ -82,3 +82,8 @@ analyse-phase1-seeds:
 phase2-baselines:
 	uv run regime-lens data
 	uv run regime-lens baselines --out report/phase2_baselines
+
+# Phase 2 networks: every variant and seed, one at a time. Finished runs are skipped. GPU recommended.
+phase2-train:
+	uv run regime-lens market-train --config configs/phase2_gpt.yaml
+	uv run regime-lens market-train --config configs/phase2_lstm.yaml
