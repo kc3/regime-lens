@@ -1,0 +1,26 @@
+# Phase 2 series and time splits, shared by every Phase 2 config.
+root: data/raw
+n_bins: 7
+train_end: 1989-12-31     # network, tokenizers, HMMs and probes of trained series
+val_end: 1999-12-31       # model selection; also the fitting window of transfer series
+test_end: 2026-10-30      # fixed at download
+
+# trained: used to train the network. transfer: history starts too late; never trained on.
+# group: equal weight per group in training and in the primary test.
+series:
+  us_market:        {group: us_equity, role: trained}
+  us_consumer:      {group: us_equity, role: trained}
+  us_manufacturing: {group: us_equity, role: trained}
+  us_hitec:         {group: us_equity, role: trained}
+  us_health:        {group: us_equity, role: trained}
+  us_other:         {group: us_equity, role: trained}
+  gold_miners:      {group: gold_miners, role: trained}
+  us_treasury_10y:  {group: bonds, role: trained}
+  gold:             {group: gold, role: trained}
+  us_dollar:        {group: dollar, role: trained}
+  developed_ex_us:  {group: developed, role: transfer}
+  emerging:         {group: emerging, role: transfer}
+
+hmm:
+  n_starts: 20            # random EM starts per fit; the best likelihood is kept
+  seed: 0

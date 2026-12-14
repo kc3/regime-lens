@@ -13,6 +13,8 @@ dependencies = [
     "scipy>=1.11",
     "matplotlib>=3.8",
     "pyyaml>=6.0",
+    "hmmlearn>=0.3.3",
+    "arch>=7",
 ]
 
 [dependency-groups]

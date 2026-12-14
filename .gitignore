@@ -6,3 +6,6 @@ __pycache__/
 runs/
 *.egg-info/
 .DS_Store
+
+# market data (never committed; see report/phase2_data/manifest.json)
+/data/

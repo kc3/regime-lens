@@ -1,6 +1,7 @@
 .PHONY: test lint reproduce-phase0 reproduce-phase0-paper \
 	reproduce-phase1-b5 reproduce-phase1-b7 reproduce-phase1-b9 reproduce-phase1-b7-lstm \
-	reproduce-phase1 summarize-phase1 reproduce-phase1-seeds analyse-phase1-seeds
+	reproduce-phase1 summarize-phase1 reproduce-phase1-seeds analyse-phase1-seeds \
+	phase2-baselines
 
 test:
 	uv run pytest -q
@@ -76,3 +77,8 @@ reproduce-phase1-seeds:
 
 analyse-phase1-seeds:
 	uv run regime-lens seeds --out report/figures/phase1_seeds
+
+# Phase 2: download the market series (Yahoo files are saved by hand) and fit the regime HMMs.
+phase2-baselines:
+	uv run regime-lens data
+	uv run regime-lens baselines --out report/phase2_baselines

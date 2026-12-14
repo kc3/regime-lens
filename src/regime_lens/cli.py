@@ -37,7 +37,25 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("seeds", help="variation of Phase 1 metrics across training seeds")
     p.add_argument("--report", default="report", help="report root directory")
     p.add_argument("--out", required=True, help="output directory for the figure and JSON")
+    p = sub.add_parser("data", help="download the Phase 2 market series")
+    p.add_argument("--spec", default="configs/phase2_data.yaml")
+    p = sub.add_parser("baselines", help="fit the Phase 2 regime HMMs (no test-period data)")
+    p.add_argument("--spec", default="configs/phase2_data.yaml")
+    p.add_argument("--out", default="report/phase2_baselines")
     args = parser.parse_args(argv)
+    if args.cmd == "data":
+        from regime_lens.data.panel import load_spec
+        from regime_lens.data.sources import download
+
+        spec = load_spec(args.spec)
+        download(spec["root"], spec["test_end"])
+        return
+    if args.cmd == "baselines":
+        from regime_lens.baselines.fit import run_baselines
+        from regime_lens.data.panel import load_spec
+
+        run_baselines(load_spec(args.spec), args.out)
+        return
     if args.cmd == "seeds":
         from regime_lens.seeds import analyse
 

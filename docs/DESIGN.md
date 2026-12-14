@@ -83,16 +83,40 @@ T⁽ᵇ⁾ = A · diag(E[:, b])
 
 ### Phase 2 — Real market data
 
-**Data:** daily adjusted log returns, 1993–present. A single series (~8k points) is far too little for a transformer, so:
+**Data:** daily log returns of twelve series (`configs/phase2_data.yaml`).
 
-1. **Pool across assets:** ~50 liquid tickers (SPY, sector ETFs, major international index ETFs, TLT, GLD). Each asset gets its own tokenizer (per-asset quantiles), so tokens mean "relative move size" and are comparable.
-2. **Sim-to-real pretraining:** pretrain on Phase 1 synthetic data generated from HMMs fitted to each asset, then continue training on the pooled real data.
+| Series | Source | From | Role |
+|---|---|---|---|
+| US stock market; five US industry portfolios | Kenneth French Data Library | 1926 | trained |
+| US gold-mining stocks | Kenneth French Data Library | 1963 | trained |
+| US 10-year Treasury (par bond repriced at daily yields) | FRED `DGS10` | 1962 | trained |
+| Gold, spot | Bank of England `XUDLGPD` to May 2017, then the GLD fund | 1979 | trained |
+| US dollar index | FRED `DTWEXM` to 2019, then `DTWEXAFEGS` | 1973 | trained |
+| Developed markets excluding the US | Kenneth French Data Library | 1990 | transfer |
+| Emerging markets | VEIEX fund | 1994 | transfer |
 
-**Split by time, never randomly:** train ≤ 2014, validation 2015–2018, test 2019–present (includes March 2020 and 2022).
+- *Trained* series are used to train the network. *Transfer* series start too late for that: only
+  their bin edges, HMM and scaling are fitted, on data before 2000, and they test whether regime
+  tracking carries over to unseen markets.
+- Each series has its own tokenizer (B = 7), so a token means "relative move size".
+- The six US equity series are highly correlated, so training and the primary test weight the five
+  groups (US equities, gold miners, bonds, gold, dollar) equally.
+- Raw files are not committed. URLs, SHA-256 hashes and coverage are in
+  `report/phase2_baselines/data.json`.
+
+*Deviation from the original design:* about 50 ETFs from 1993 were planned. Long-history series
+replace them so that the 2000-02, 2008, 2020 and 2022 episodes are all out of sample.
+
+**Training variants:** simulated data from the fitted token HMMs only (`sim`), real data only
+(`real`), and simulated followed by real (`sim_real`, the main model). The first two separate what
+the HMM prior contributes from what real data contributes.
+
+**Split by time, never randomly:** train ≤ 1989, validation 1990–1999, test 2000 onwards. The panel
+loader removes test days unless they are explicitly requested.
 
 **Baselines:**
-- `hmmlearn` GaussianHMM (3 states) fitted on the training period, filtered (not smoothed) posterior on test. Note: compare against filtered, since smoothed uses future data.
-- Same HMM run on *tokenized* returns (a fair comparison with the transformer).
+- Gaussian HMM (3 states) per series, fitted with `hmmlearn` on the training period. Posteriors are filtered with a separate forward pass, because `hmmlearn` returns smoothed ones, which use future data.
+- The same HMM run on *tokenized* returns (a fair comparison with the transformer), and an HMM fitted by EM on the tokens directly.
 - GARCH(1,1) for the volatility-forecast comparison.
 
 **Evaluations:**
@@ -125,8 +149,8 @@ regime-lens/
     figures.py      # per-run figures
     summarize.py    # comparison across Phase 1 runs
     seeds.py        # variation across training seeds
-    baselines/      # hmm_baseline.py, garch.py
-    data/           # market data download + caching (parquet)
+    baselines/      # hmm.py, fit.py
+    data/           # market data download, parsing, splits
   configs/          # phase0.yaml, phase1_*.yaml, phase2.yaml
   notebooks/        # analysis + figures only; no logic
   tests/
