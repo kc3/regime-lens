@@ -89,7 +89,9 @@ typical of models fitted to S&P 500 returns; they are not fitted here. Returns a
 B ∈ {5, 7, 9} quantile bins, which induces an exact token-level HMM with T⁽ᵇ⁾ = A · diag(E[:, b]).
 The transformer has the Phase 0 architecture with context 256 (217k parameters). The LSTM has 2
 layers of width 116 (219k parameters). Each model is trained for 30k steps of batch size 128 on
-freshly sampled sequences. Enumeration is infeasible at this context length, so all metrics are
+freshly sampled sequences. The tables below describe one run per configuration (seed 0);
+[Replication across seeds](#replication-across-seeds) gives the variation over five. Enumeration is
+infeasible at this context length, so all metrics are
 Monte Carlo estimates on held-out sequences; brackets are 95% confidence intervals. Probe and KL
 metrics in the tables use positions with more than 10 tokens of context.
 
@@ -122,8 +124,8 @@ metrics in the tables use positions with more than 10 tokens of context.
 
 H2 is supported at every B: the all-layer probe exceeds the 10-token window control by 0.15–0.23
 R², against a falsification threshold of 0.05. (A 20-token window leaves less than 0.05 R² to gain
-at B = 7 and 9, so that control is read through beyond-window R².) Decoding quality does not vary
-systematically with B.
+at B = 7 and 9, so that control is read through beyond-window R².) No effect of B on
+decoding is detected across seeds.
 
 ![Belief geometry at B = 7: ground truth, trained-network probe, untrained-network probe, 10-token window](report/figures/phase1_b7/belief_geometry.png)
 
@@ -151,9 +153,11 @@ The outcome depends on the steering direction:
   activation norm, along directions nearly orthogonal to those in which activations vary with the
   belief (largest cosine 0.12–0.18 in the transformers). H3 is not supported in this form.
 - **Belief → activation regression** moves predictions to the target as the update equations
-  require: the achieved probability shift is 0.99–1.01 of the predicted one at the final layer.
+  require: the achieved probability shift is 0.97–1.02 of the predicted one at the final layer
+  across all 20 runs.
   This direction was added to the design before any steering results were computed. In this form
-  H3 is supported at the final layer, and largely at the preceding transformer layer.
+  H3 is supported at the final layer. At the preceding transformer layer the effect is always
+  larger than the random control but varies widely between training runs.
 
 Two limits apply. The final layer feeds the readout directly, so it is the least demanding test;
 effects weaken towards the input (relative KL 0.84–0.87 at block0), where the shifted position can
@@ -162,18 +166,53 @@ layer also lower the KL to 0.61–0.65, so the regression result should be read 
 
 ![Steering curves by layer at B = 7](report/figures/phase1_b7/steering.png)
 
-**Architecture ablation.** The LSTM matched in parameter count encodes the same belief geometry
-more precisely, and its KL to the Bayes-optimal predictor is 17 times lower. A
-plausible reason, not tested here, is that a recurrent update has the same form as the belief
+**Architecture ablation.** The LSTM matched in parameter count recovers the same belief geometry and
+is closer to the Bayes-optimal predictor: across five seeds its KL is 8.4 times lower (95% CI 5.2 to
+13.5). A plausible reason, not tested here, is that a recurrent update has the same form as the belief
 filter, whereas the transformer must approximate it by attending over the context.
 
 ![Comparison across runs: belief decoding, predictive optimality, steering](report/figures/phase1_summary/summary.png)
 
-Each configuration was trained with a single seed. The intervals cover evaluation sampling only, not
-variation between training runs, so differences between B values are indicative.
+The intervals in the tables above cover evaluation sampling only, not variation between training
+runs.
+
+### Replication across seeds
+
+Every configuration was trained with five seeds (the run above is seed 0). Seeds change the
+initialisation, the training sequences and the sequences used for probing; the process and the
+sequences used for KL and steering estimates are fixed. Values are means with 95% t-intervals over
+runs; KL and steering values at the regression direction use geometric means.
+
+| Metric | B = 5 | B = 7 | B = 9 | B = 7, LSTM |
+|---|---|---|---|---|
+| KL(Bayes-optimal ‖ model), 10⁻⁴ nats/token | 0.89 [0.75, 1.07] | 1.04 [0.69, 1.56] | 1.00 [0.64, 1.57] | 0.12 [0.08, 0.19] |
+| All-layer R² minus 10-token window R² | 0.228 [0.223, 0.233] | 0.174 [0.172, 0.176] | 0.144 [0.143, 0.146] | 0.177 [0.174, 0.180] |
+| Beyond-window R² (10 tokens), trained | 0.985 [0.981, 0.989] | 0.982 [0.974, 0.991] | 0.983 [0.974, 0.993] | 0.999 [0.999, 0.999] |
+| Beyond-window R² (10 tokens), untrained | −0.90 [−0.96, −0.83] | −1.66 [−1.71, −1.61] | −2.29 [−2.38, −2.20] | −0.32 [−0.37, −0.26] |
+| *Relative KL after steering (δ = 1)* | | | | |
+| Final layer, probe pseudo-inverse | 0.992 [0.991, 0.994] | 0.986 [0.976, 0.996] | 0.984 [0.979, 0.989] | 0.999 [0.999, 1.000] |
+| Final layer, regression | 0.032 [0.022, 0.048] | 0.042 [0.031, 0.056] | 0.033 [0.024, 0.047] | 0.0018 [0.0017, 0.0020] |
+| Final layer, random | 0.609 [0.597, 0.621] | 0.616 [0.590, 0.642] | 0.615 [0.603, 0.626] | 1.01 [1.00, 1.02] |
+| Preceding layer, regression | 0.21 [0.10, 0.47] | 0.17 [0.03, 0.81] | 0.05 [0.01, 0.29] | 0.60 [0.51, 0.71] |
+| Preceding layer, random | 0.896 [0.874, 0.918] | 0.905 [0.884, 0.926] | 0.863 [0.825, 0.900] | 0.994 [0.993, 0.995] |
+
+Twelve comparisons were fixed before the additional seeds were run (Welch tests, Holm-adjusted):
+
+- **LSTM vs. transformer, B = 7.** The LSTM has lower KL (ratio 0.12 [0.07, 0.19], adjusted
+  p < 0.001) and lower relative KL after final-layer steering (ratio 0.044 [0.033, 0.059], adjusted
+  p < 0.001). Its higher beyond-window R² (difference 0.017 [0.008, 0.025]) does not pass the
+  adjusted threshold (p = 0.065).
+- **B = 5, 7, 9.** None of the nine comparisons of KL (as a share of the KL of the no-context
+  predictor), beyond-window R² or final-layer steering is significant after adjustment (smallest
+  adjusted p = 0.42). With five seeds only large differences are detectable, so this does not
+  establish that B has no effect.
+
+H2 and both H3 outcomes hold in all 20 runs.
+
+![Variation across five training seeds: KL to Bayes-optimal, beyond-window R², final-layer steering](report/figures/phase1_seeds/seeds.png)
 
 Metrics: [`phase1_b5`](report/phase1_b5/), [`phase1_b7`](report/phase1_b7/),
-[`phase1_b9`](report/phase1_b9/), [`phase1_b7_lstm`](report/phase1_b7_lstm/). Figures:
+[`phase1_b9`](report/phase1_b9/), [`phase1_b7_lstm`](report/phase1_b7_lstm/), [`phase1_seeds`](report/phase1_seeds/). Figures:
 [`report/figures/`](report/figures/).
 
 ## Method
@@ -218,6 +257,7 @@ src/regime_lens/
   steer.py            Causal steering test
   figures.py          Report figures
   summarize.py        Comparison across Phase 1 runs
+  seeds.py            Variation and comparisons across training seeds
   cli.py              Command-line entry point
 configs/              Experiment configurations (YAML)
 report/               Committed metrics and figures, one directory per run
@@ -237,6 +277,8 @@ make reproduce-phase0     # train, probe and regenerate figures (~13 min on 2 CP
 make reproduce-phase0-paper  # paper training setup: 10⁶ SGD steps (~35 min on a laptop GPU; ~4 h on CPU)
 make reproduce-phase1     # all four Phase 1 runs, sequentially (~105 min on a laptop GPU)
 make summarize-phase1     # rebuild the cross-run comparison from committed metrics
+make reproduce-phase1-seeds  # seeds 1–4 of every Phase 1 run; resumable (~7 h on a laptop GPU)
+make analyse-phase1-seeds    # rebuild the across-seed analysis from committed metrics
 ```
 
 Single Phase 1 runs: `make reproduce-phase1-{b5,b7,b9,b7-lstm}`.

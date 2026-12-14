@@ -78,7 +78,8 @@ T⁽ᵇ⁾ = A · diag(E[:, b])
 - **Causal test (H3):** add δ·W⁺(η_target − η_current) to the residual stream at the best layer, then compare the model's next-token distribution with the theoretical η_target T⁽ˣ⁾ 𝟙. Report the KL divergence as a function of δ.
   - One position per sequence is steered, at every layer, with η_current taken as the probe's reading. Targets are beliefs reached by other held-out sequences; simplex vertices are reported separately.
   - A second direction is tested alongside W⁺: the least-squares map from beliefs to activations. W⁺ is the smallest shift that changes the probe's reading, which need not be a direction the network uses. Each direction has a random control of equal norm.
-- **Outcome:** H2 is supported at every B. H3 is not supported for the W⁺ direction, which leaves predictions almost unchanged, and is supported for the regression direction in the late layers. Decodability along the probe direction is therefore not evidence of causal use. Numbers are in the README.
+- **Outcome:** H2 is supported at every B. H3 is not supported for the W⁺ direction, which leaves predictions almost unchanged, and is supported for the regression direction at the final layer; at the preceding layer its strength varies between training runs. Decodability along the probe direction is therefore not evidence of causal use. Numbers are in the README.
+- **Replication:** five training seeds per configuration, with the between-configuration comparisons fixed before seeds 1–4 were run. H2 and both H3 outcomes hold in every run. The LSTM is closer to Bayes-optimal than the matched transformer; no effect of B is detected.
 
 ### Phase 2 — Real market data
 
@@ -123,6 +124,7 @@ regime-lens/
     steer.py        # causal interventions (H3)
     figures.py      # per-run figures
     summarize.py    # comparison across Phase 1 runs
+    seeds.py        # variation across training seeds
     baselines/      # hmm_baseline.py, garch.py
     data/           # market data download + caching (parquet)
   configs/          # phase0.yaml, phase1_*.yaml, phase2.yaml
