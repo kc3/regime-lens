@@ -121,7 +121,7 @@ loader removes test days unless they are explicitly requested.
 
 **Evaluations:**
 - Next-token NLL on the test period: transformer vs. token-HMM.
-- Probe the transformer's residual stream for the HMM's filtered posterior and report R². Labels are aligned up to permutation (sort regimes by σ).
+- Probe the transformer's residual stream for the HMM's filtered posterior and report R². Labels are aligned up to permutation (sort regimes by σ). Each series has its own probe, fitted on that series' fitting period (pre-2000 for transfer series), because each series has its own HMM. *Deviation:* one probe shared by all series was tried first and replaced after validation-period results: it could not reproduce ten different posteriors, and its errors carried volatility information into the forecast tests.
 - **Headline tests:** predict 20-day forward realized vol with and without the network's readout (the probe's 3-regime belief, main model `sim_real`), on the trained series of the test period.
   1. *H4:* HMM posterior plus readout vs. the HMM posterior alone.
   2. *Recent volatility:* trailing 1-, 5- and 22-day volatility (HAR) plus readout vs. trailing volatility alone.

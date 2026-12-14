@@ -17,6 +17,7 @@ from regime_lens.evaluate_market import (
     load_context,
     network_readouts,
     prepare,
+    probe_beliefs,
 )
 from regime_lens.models import build_model
 from regime_lens.train_market import run_market_training
@@ -134,3 +135,18 @@ def test_headline_needs_every_test_to_pass():
         verdict = headline({"hmm": good, "har": bad})
         assert verdict["passed"] == {"hmm": True, "har": False}
         assert not verdict["useful_for_forecasting"]
+
+
+def test_probe_is_fitted_per_series_on_fitting_days_only(run):
+    """Each series' own linear map is recovered exactly, and later days cannot influence it."""
+    cfg = load_config(SMOKE, run)
+    _, data = load_context(cfg, allow_test=True)
+    rng = np.random.default_rng(0)
+    for d in data.values():
+        acts = d.belief @ rng.normal(size=(3, 6))  # a different map for every series
+        np.testing.assert_allclose(probe_beliefs(acts, d, [1e-10]), d.belief, atol=1e-5)
+        fit = d.days["fit"]
+        altered = np.where(fit[:, None], acts, rng.normal(size=acts.shape))
+        np.testing.assert_allclose(
+            probe_beliefs(altered, d, [0.01, 1.0])[fit], probe_beliefs(acts, d, [0.01, 1.0])[fit]
+        )

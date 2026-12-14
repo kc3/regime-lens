@@ -2,7 +2,7 @@
 
 The same code scores the validation period (used while building the analysis) and the test period
 (``period="test"``, run once after the analysis is frozen). Everything fitted here uses fitting-
-period days only; ridge penalties are chosen on validation days.
+period days only. Penalties of the pooled volatility regressions are chosen on validation days.
 """
 
 from __future__ import annotations
@@ -127,34 +127,39 @@ def trained_names(data: dict) -> list[str]:
     return [n for n, d in data.items() if d.series.role == "trained"]
 
 
+def probe_beliefs(acts: np.ndarray, d: SeriesData, alphas: list[float], shuffle_seed=None):
+    """Ridge probe from activations to one series' HMM posterior, predicted for every day.
+
+    Each series has its own probe because each has its own HMM: the same three labels stand for
+    different dynamics and bin distributions, which one shared linear map cannot reproduce. Only
+    fitting-period days are used; the penalty is chosen on their last fifth, then all are refitted.
+    """
+    X, days = acts.astype(np.float64), np.flatnonzero(d.days["fit"])
+    Y = d.belief[days]
+    if shuffle_seed is not None:
+        Y = Y[np.random.default_rng(shuffle_seed).permutation(len(Y))]
+    X_fit, w, k = X[days], np.ones(len(days)), int(0.8 * len(days))
+    chosen = F.fit_ridge(X_fit[:k], Y[:k], w[:k], X_fit[k:], Y[k:], w[k:], alphas).alpha
+    return F.fit_ridge(X_fit, Y, w, X_fit, Y, w, [chosen]).predict(X)
+
+
 def network_readouts(model, data: dict[str, SeriesData], alphas: list[float], shuffle_seed=None):
     """Probe the network for the token-HMM posterior and build the three H4 readouts.
 
     Returns per-series features (``r1`` probe beliefs, ``r2`` implied log variance, ``r3``
-    final-layer activations), per-series next-token NLL and the fitted probe's predictions.
+    final-layer activations), per-series next-token NLL and the probes' predictions.
     """
-    names, acts, features, nll = trained_names(data), {}, {}, {}
+    features, nll, pred = {}, {}, {}
     for name, d in data.items():
         layers, probs = daily_activations(model, d.series.tokens)
         final = layers[model.layer_names(model.cfg.n_layers)[-1]]
-        acts[name] = layers["concat"].astype(np.float64)
         features[name] = {
             "r2": np.log(probs @ d.moments)[:, None],
             "r3": final.astype(np.float64),
         }
         nll[name] = _next_token_nll(probs, d.series.tokens)
-
-    def gather(period):
-        X = np.concatenate([acts[n][data[n].days[period]] for n in names])
-        return X, _stack(data, names, period, lambda d: d.belief), day_weights(data, names, period)
-
-    X, Y, w = gather("fit")
-    if shuffle_seed is not None:
-        Y = Y[np.random.default_rng(shuffle_seed).permutation(len(Y))]
-    probe = F.fit_ridge(X, Y, w, *gather("val"), alphas)
-    pred = {n: probe.predict(a) for n, a in acts.items()}
-    for n in data:
-        features[n]["r1"] = pred[n][:, 1:]
+        pred[name] = probe_beliefs(layers["concat"], d, alphas, shuffle_seed)
+        features[name]["r1"] = pred[name][:, 1:]
     return features, nll, pred
 
 
