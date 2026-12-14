@@ -45,7 +45,16 @@ def main(argv: list[str] | None = None) -> None:
     p = sub.add_parser("market-train", help="train every Phase 2 variant and seed of a config")
     p.add_argument("--config", required=True)
     p.add_argument("--set", nargs="*", default=[], metavar="KEY=VALUE")
+    p = sub.add_parser("market-evaluate", help="score the Phase 2 networks on one period")
+    p.add_argument("--config", required=True)
+    p.add_argument("--period", choices=("val", "test"), default="val")
+    p.add_argument("--set", nargs="*", default=[], metavar="KEY=VALUE")
     args = parser.parse_args(argv)
+    if args.cmd == "market-evaluate":
+        from regime_lens.evaluate_market import evaluate
+
+        evaluate(args.config, args.period, _parse_overrides(args.set))
+        return
     if args.cmd == "market-train":
         from regime_lens.train_market import run_market_training
 

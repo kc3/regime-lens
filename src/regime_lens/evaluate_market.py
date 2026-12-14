@@ -238,6 +238,20 @@ def compare(
     }
 
 
+def headline(tests: dict[str, dict], readout: str = "sim_real/r1") -> dict:
+    """Verdicts for the pre-specified headline tests, one per baseline.
+
+    A test passes if the one-sided Clark-West p is below 0.05 and the 95% interval of the R^2 gain
+    lies above zero. The network is called useful for forecasting only if every test passes; since
+    all are required, no multiplicity correction is needed.
+    """
+    passed = {}
+    for baseline, results in tests.items():
+        t = results[readout]
+        passed[baseline] = bool(t["clark_west"]["p"] < 0.05 and t["r2_gain"]["ci95"][0] > 0)
+    return {"readout": readout, "passed": passed, "useful_for_forecasting": all(passed.values())}
+
+
 def compare_nll(data: dict, a: dict, b: dict, names: list[str], period: str, ec: dict) -> dict:
     """Daily NLL of ``b`` minus ``a`` (positive: ``a`` predicts better); Diebold-Mariano test."""
     names = [n for n in names if data[n].token_days[period].any()]
@@ -310,18 +324,20 @@ def evaluate(config: str | Path, period: str = "val", overrides: dict | None = N
             if d.token_days[period].any()
         }
 
-    baseline = tuple(ec["baseline"])
     forecasts = {
         "+".join(blocks): mean_loss(data, forecast(data, {}, blocks, ec["alphas"]), core, period)
         for blocks in (("hmm",), ("hmm_em",), ("hmm_returns",), ("har",), ("garch",))
     }
-    h4 = {}
-    for variant, runs in readouts.items():
-        for r in ("r1", "r2", "r3"):
-            h4[f"{variant}/{r}"] = compare(data, runs, baseline, (*baseline, r), core, period, ec)
+    tests = {
+        b: {
+            f"{variant}/{r}": compare(data, runs, (b,), (b, r), core, period, ec)
+            for variant, runs in readouts.items()
+            for r in ("r1", "r2", "r3")
+        }
+        for b in ec["baselines"]
+    }
     result = {
         "period": period,
-        "baseline": list(baseline),
         "nll": {k: nll_level(v) for k, v in mean_nll.items()},
         "nll_vs_sim_real": {
             k: compare_nll(data, mean_nll["sim_real"], v, core, period, ec)
@@ -338,7 +354,8 @@ def evaluate(config: str | Path, period: str = "val", overrides: dict | None = N
             if (m := d.token_days[period]).any()
         },
         "volatility_mse_baselines": forecasts,
-        "h4": h4,
+        "headline": headline(tests),
+        "volatility_tests": tests,
     }  # fmt: skip
     out = root / f"evaluation_{period}.json"
     out.write_text(json.dumps(result, indent=2))

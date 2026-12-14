@@ -13,6 +13,7 @@ from regime_lens.evaluate_market import (
     compare,
     daily_activations,
     evaluate,
+    headline,
     load_context,
     network_readouts,
     prepare,
@@ -115,4 +116,21 @@ def test_evaluation_smoke(run, period):
     saved = json.loads((Path(run["output_dir"]) / f"evaluation_{period}.json").read_text())
     assert saved["period"] == period
     assert ("d" in result["nll"]["sim_real"]) == (period == "test")  # transfer series
-    assert set(result["h4"]) >= {"sim_real/r1", "untrained/r3"}
+    assert set(result["volatility_tests"]) == {"hmm", "har"}
+    for baseline, tests in result["volatility_tests"].items():
+        assert set(tests) >= {"sim_real/r1", "untrained/r3"}
+        assert tests["sim_real/r1"]["small"] == [baseline]
+        assert tests["sim_real/r1"]["large"] == [baseline, "r1"]
+    assert set(result["headline"]["passed"]) == {"hmm", "har"}
+
+
+def test_headline_needs_every_test_to_pass():
+    def result(p, low):
+        return {"sim_real/r1": {"clark_west": {"p": p}, "r2_gain": {"ci95": [low, 0.1]}}}
+
+    good, bad_p, bad_ci = result(0.01, 0.01), result(0.2, 0.01), result(0.01, -0.01)
+    assert headline({"hmm": good, "har": good})["useful_for_forecasting"]
+    for bad in (bad_p, bad_ci):
+        verdict = headline({"hmm": good, "har": bad})
+        assert verdict["passed"] == {"hmm": True, "har": False}
+        assert not verdict["useful_for_forecasting"]

@@ -53,7 +53,7 @@ finetune:
   patience: 10
 
 evaluate:
-  baseline: [hmm]
+  baselines: [hmm, har]   # headline tests: the readout must improve on each (H4; recent volatility)
   alphas: [0.0001, 0.01, 1.0]
   window_orders: [5]
   lags: 60
