@@ -2,7 +2,7 @@
 
 **Do small transformers learn market-regime beliefs, and can we read them out?**
 
-Status: Phases 0, 1 and 2 complete; H4 not supported. Interactive page built, not deployed · Dec 2026
+Status: Phases 0, 1 and 2 complete; H4 not supported. Interactive page published · Dec 2026
 Data: synthetic processes and public market data only
 
 ---
@@ -190,7 +190,7 @@ regime-lens/
 
 **Compute:** models are tiny (<5M parameters). Phase 0–1 run on a laptop GPU or Colab. Use one spot `g5.xlarge` in a dedicated AWS account only if sweeps are needed, with a hard budget alarm at $25.
 
-**Deployment:** static site (S3 + CloudFront) on the public AWS account, with an animation of the belief trajectory on the simplex, a date slider, and toggles for transformer, HMM and untrained network. No backend; all outputs are precomputed. *Implementation note: the page (`web/`) is plain HTML, CSS and JavaScript instead of plotly, so it has no dependencies and opens from disk. `web.py` exports its data and checks them against the committed evaluation. It has not been deployed.*
+**Deployment:** static site on GitHub Pages, with an animation of the belief trajectory on the simplex, a date slider, and toggles for transformer, HMM and untrained network. No backend; all outputs are precomputed. *Implementation note: the page (`web/`) is plain HTML, CSS and JavaScript instead of plotly, so it has no dependencies and opens from disk. `web.py` exports its data and checks them against the committed evaluation. GitHub Pages replaces the S3 and CloudFront hosting planned originally; `.github/workflows/pages.yml` publishes `web/` on changes to it.*
 
 **Tests (CI with GitHub Actions):**
 - The belief filter matches a brute-force Bayes computation on short sequences.

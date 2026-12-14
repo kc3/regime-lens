@@ -316,10 +316,10 @@ was computed after the test evaluation and is exploratory.
 
 ![Crisis-regime belief of the transformer and the HMM through each US decline](report/figures/phase2/declines.png)
 
-**Interactive page.** [`web/index.html`](web/index.html) animates the daily beliefs of the
+**Interactive page.** [kc3.github.io/regime-lens](https://kc3.github.io/regime-lens/) animates the daily beliefs of the
 transformer, the HMM and an untrained network for the US market on the probability simplex, by
-decline or over the whole test period. It is a static page without dependencies and opens directly
-from a local copy of the repository.
+decline or over the whole test period. The source is in [`web/`](web/): a static page without
+dependencies that also opens directly from a local copy of the repository.
 
 Metrics: [`report/phase2/`](report/phase2/) (test, validation and power), with data hashes, coverage
 and fitted HMMs in [`report/phase2_baselines/`](report/phase2_baselines/). Prices and returns are
