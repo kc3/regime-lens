@@ -11,6 +11,7 @@ from regime_lens.baselines.garch import Garch, fit_garch
 from regime_lens.config import load_config
 from regime_lens.data.panel import load_panel
 from regime_lens.evaluate_market import (
+    by_source,
     compare,
     daily_activations,
     estimate_power,
@@ -201,6 +202,21 @@ def test_yearly_refit_uses_only_earlier_years(run):
     np.testing.assert_allclose(beliefs[before], other[before])
     np.testing.assert_allclose(nll[before], other_nll[before])
     assert not np.allclose(beliefs[~before], other[~before])
+
+
+def test_results_are_split_where_the_source_changes(run):
+    cfg = load_config(SMOKE, run)
+    _, data = load_context(cfg, allow_test=True)
+    d = data["a"]
+    switch = np.datetime64("2003-01-01")
+    d.series = dataclasses.replace(d.series, source=(d.series.dates >= switch).astype(int))
+    rng = np.random.default_rng(0)
+    seeds = [{n: {"r1": rng.normal(size=(len(x.series), 2))} for n, x in data.items()}]
+    readouts = {"sim_real": seeds, "untrained": seeds}
+    out = by_source(data, readouts, "test", cfg["evaluate"], {})
+    assert set(out) == {f"a/source{v}/{b}" for v in (0, 1) for b in ("hmm", "har")}
+    days = [out[f"a/source{v}/hmm"]["clark_west"]["n_dates"] for v in (0, 1)]
+    assert sum(days) == d.days["test"].sum()
 
 
 def test_secondary_tests_need_both_conditions_after_holm():

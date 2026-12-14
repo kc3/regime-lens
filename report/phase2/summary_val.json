@@ -1,0 +1,3898 @@
+{
+  "period": "val",
+  "headline": {
+    "readout": "sim_real/r1",
+    "improves_on_baseline": {
+      "hmm": true,
+      "har": false
+    },
+    "passed": {
+      "hmm": false,
+      "har": false
+    },
+    "useful_for_forecasting": false
+  },
+  "secondary": {
+    "hmm/r2": {
+      "p": 1.87681216932209e-08,
+      "p_holm": 3.75362433864418e-07,
+      "r2_gain": {
+        "value": 0.31173524721889423,
+        "ci95": [
+          0.21647005283656223,
+          0.4009813730179779
+        ]
+      },
+      "r2_gain_vs_untrained": {
+        "value": 0.3103965916472311,
+        "ci95": [
+          0.21496544512097404,
+          0.39904142143482324
+        ]
+      },
+      "passed": true
+    },
+    "hmm/r3": {
+      "p": 4.0801054318910755e-09,
+      "p_holm": 8.568221406971258e-08,
+      "r2_gain": {
+        "value": 0.3333833729149064,
+        "ci95": [
+          0.25674175484712025,
+          0.4011053167265048
+        ]
+      },
+      "r2_gain_vs_untrained": {
+        "value": 0.16856318343839727,
+        "ci95": [
+          0.11543321111292443,
+          0.22175613795527357
+        ]
+      },
+      "passed": true
+    },
+    "hmm/r1/us_market": {
+      "p": 0.8836005934785857,
+      "p_holm": 1.0,
+      "r2_gain": {
+        "value": 0.024176027257601373,
+        "ci95": [
+          0.008844209074724945,
+          0.03745381122652294
+        ]
+      },
+      "r2_gain_vs_untrained": {
+        "value": -0.03117605061890849,
+        "ci95": [
+          -0.08590725503443096,
+          0.017583666915625063
+        ]
+      },
+      "passed": false
+    },
+    "hmm/r1/us_equity": {
+      "p": 0.8644631205705352,
+      "p_holm": 1.0,
+      "r2_gain": {
+        "value": 0.0058085437085985125,
+        "ci95": [
+          -0.0006326941458390633,
+          0.012165636388032874
+        ]
+      },
+      "r2_gain_vs_untrained": {
+        "value": -0.025078669308603585,
+        "ci95": [
+          -0.07489463279721525,
+          0.019539082167549248
+        ]
+      },
+      "passed": false
+    },
+    "hmm/r1/gold_miners": {
+      "p": 0.9992125157358852,
+      "p_holm": 1.0,
+      "r2_gain": {
+        "value": -0.014074940850879791,
+        "ci95": [
+          -0.02893372810032179,
+          -0.001902571248959062
+        ]
+      },
+      "r2_gain_vs_untrained": {
+        "value": -0.11604853495368728,
+        "ci95": [
+          -0.19125177057632364,
+          -0.03893898070199186
+        ]
+      },
+      "passed": false
+    },
+    "hmm/r1/bonds": {
+      "p": 7.42874296257984e-05,
+      "p_holm": 0.0014114611628901696,
+      "r2_gain": {
+        "value": 0.053086510003096055,
+        "ci95": [
+          0.026542159418908175,
+          0.07689127533879037
+        ]
+      },
+      "r2_gain_vs_untrained": {
+        "value": 0.09141918475814026,
+        "ci95": [
+          0.04494502200539142,
+          0.1395504245258074
+        ]
+      },
+      "passed": true
+    },
+    "hmm/r1/gold": {
+      "p": 0.9998855777873933,
+      "p_holm": 1.0,
+      "r2_gain": {
+        "value": 0.05281530956826219,
+        "ci95": [
+          0.017247401681395155,
+          0.07443055638696004
+        ]
+      },
+      "r2_gain_vs_untrained": {
+        "value": -0.0911065707576515,
+        "ci95": [
+          -0.1340790951128537,
+          -0.036627250907687654
+        ]
+      },
+      "passed": false
+    },
+    "hmm/r1/dollar": {
+      "p": 0.706925219184976,
+      "p_holm": 1.0,
+      "r2_gain": {
+        "value": 0.002543688108661013,
+        "ci95": [
+          -0.01863769027441098,
+          0.027428265302226845
+        ]
+      },
+      "r2_gain_vs_untrained": {
+        "value": -0.01829494269115628,
+        "ci95": [
+          -0.08789625151446466,
+          0.050695630670202545
+        ]
+      },
+      "passed": false
+    },
+    "har/r2": {
+      "p": 1.1835200628736716e-11,
+      "p_holm": 2.6037441383220773e-10,
+      "r2_gain": {
+        "value": 0.09363923899259874,
+        "ci95": [
+          0.06465133968377643,
+          0.1213043377658566
+        ]
+      },
+      "r2_gain_vs_untrained": {
+        "value": 0.09301895415011796,
+        "ci95": [
+          0.0641293601721141,
+          0.12088658970479774
+        ]
+      },
+      "passed": true
+    },
+    "har/r3": {
+      "p": 0.13217471153417437,
+      "p_holm": 1.0,
+      "r2_gain": {
+        "value": 0.10014884711082261,
+        "ci95": [
+          0.06737798711002045,
+          0.128315407946454
+        ]
+      },
+      "r2_gain_vs_untrained": {
+        "value": 0.013135948449175427,
+        "ci95": [
+          -0.011471112435120877,
+          0.03625654856282218
+        ]
+      },
+      "passed": false
+    },
+    "har/r1/us_market": {
+      "p": 0.978591494081202,
+      "p_holm": 1.0,
+      "r2_gain": {
+        "value": 0.004334630680182916,
+        "ci95": [
+          -0.017609884956545176,
+          0.028509363355676266
+        ]
+      },
+      "r2_gain_vs_untrained": {
+        "value": -0.039369775633720794,
+        "ci95": [
+          -0.07518637711924123,
+          -0.002245799743619982
+        ]
+      },
+      "passed": false
+    },
+    "har/r1/us_equity": {
+      "p": 0.9585949250329445,
+      "p_holm": 1.0,
+      "r2_gain": {
+        "value": 0.004079158154771112,
+        "ci95": [
+          -0.013912767767815942,
+          0.02246237482031536
+        ]
+      },
+      "r2_gain_vs_untrained": {
+        "value": -0.029878515296998254,
+        "ci95": [
+          -0.06321230716647207,
+          0.0044316667381929286
+        ]
+      },
+      "passed": false
+    },
+    "har/r1/gold_miners": {
+      "p": 0.9996774611317993,
+      "p_holm": 1.0,
+      "r2_gain": {
+        "value": 0.005073174853434281,
+        "ci95": [
+          -0.005930749295721749,
+          0.01507439998751641
+        ]
+      },
+      "r2_gain_vs_untrained": {
+        "value": -0.05222044197200093,
+        "ci95": [
+          -0.08276383541440388,
+          -0.02319912504641857
+        ]
+      },
+      "passed": false
+    },
+    "har/r1/bonds": {
+      "p": 0.6550339196665472,
+      "p_holm": 1.0,
+      "r2_gain": {
+        "value": 0.039471024580113645,
+        "ci95": [
+          -0.010883196026310587,
+          0.08243495845047752
+        ]
+      },
+      "r2_gain_vs_untrained": {
+        "value": -0.01304890780528356,
+        "ci95": [
+          -0.06917244118672385,
+          0.05460671756802902
+        ]
+      },
+      "passed": false
+    },
+    "har/r1/gold": {
+      "p": 0.9999983746230765,
+      "p_holm": 1.0,
+      "r2_gain": {
+        "value": 0.02868369992054509,
+        "ci95": [
+          -0.01622446182697736,
+          0.06955086824435594
+        ]
+      },
+      "r2_gain_vs_untrained": {
+        "value": -0.07886838105107596,
+        "ci95": [
+          -0.11558847959865157,
+          -0.04373222974448225
+        ]
+      },
+      "passed": false
+    },
+    "har/r1/dollar": {
+      "p": 0.9736878376650618,
+      "p_holm": 1.0,
+      "r2_gain": {
+        "value": 0.00583935735746266,
+        "ci95": [
+          -0.0208759025931341,
+          0.03260779820247788
+        ]
+      },
+      "r2_gain_vs_untrained": {
+        "value": -0.04482434844080618,
+        "ci95": [
+          -0.0843548074488264,
+          0.0003731771320897882
+        ]
+      },
+      "passed": false
+    },
+    "hmm_em/r1": {
+      "p": 0.9988844522904657,
+      "p_holm": 1.0,
+      "r2_gain": {
+        "value": 0.004901962951738392,
+        "ci95": [
+          -0.005859134246769454,
+          0.01601175848618333
+        ]
+      },
+      "r2_gain_vs_untrained": {
+        "value": -0.02370614550557648,
+        "ci95": [
+          -0.03897022793772828,
+          -0.008344044848011604
+        ]
+      },
+      "passed": false
+    },
+    "hmm_refit/r1": {
+      "p": 0.9999175343809612,
+      "p_holm": 1.0,
+      "r2_gain": {
+        "value": 0.07043427773853761,
+        "ci95": [
+          0.044941834731822984,
+          0.09608749101764065
+        ]
+      },
+      "r2_gain_vs_untrained": {
+        "value": -0.05755998625014014,
+        "ci95": [
+          -0.08890529864170037,
+          -0.02508437096056898
+        ]
+      },
+      "passed": false
+    },
+    "hmm_returns/r1": {
+      "p": 0.9999839267466878,
+      "p_holm": 1.0,
+      "r2_gain": {
+        "value": 0.025505091879105324,
+        "ci95": [
+          0.014976203464530116,
+          0.03535233051860017
+        ]
+      },
+      "r2_gain_vs_untrained": {
+        "value": -0.062031767473558874,
+        "ci95": [
+          -0.09211600683483837,
+          -0.029819819892990436
+        ]
+      },
+      "passed": false
+    },
+    "garch/r1": {
+      "p": 0.9999999998691248,
+      "p_holm": 1.0,
+      "r2_gain": {
+        "value": 0.0636020548905476,
+        "ci95": [
+          0.052187900537708,
+          0.075752818990119
+        ]
+      },
+      "r2_gain_vs_untrained": {
+        "value": -0.06168977189587488,
+        "ci95": [
+          -0.07989187590561594,
+          -0.04308512238452704
+        ]
+      },
+      "passed": false
+    },
+    "hmm/r1/other_architecture": {
+      "p": 0.012344874850208866,
+      "p_holm": 0.22220774730375958,
+      "r2_gain": {
+        "value": 0.04587740312513533,
+        "ci95": [
+          0.010700097615171886,
+          0.07703144542264377
+        ]
+      },
+      "r2_gain_vs_untrained": {
+        "value": 0.03208087987008901,
+        "ci95": [
+          0.002162728895062277,
+          0.05826931177334917
+        ]
+      },
+      "passed": false
+    },
+    "har/r1/other_architecture": {
+      "p": 0.015166578425536842,
+      "p_holm": 0.2578318332341263,
+      "r2_gain": {
+        "value": 0.021419083241847825,
+        "ci95": [
+          0.0076663753862985075,
+          0.03439391569672356
+        ]
+      },
+      "r2_gain_vs_untrained": {
+        "value": 0.007729582148228387,
+        "ci95": [
+          0.0006252268434728342,
+          0.013568468187508278
+        ]
+      },
+      "passed": false
+    }
+  },
+  "nll": {
+    "sim": {
+      "mean": 0.018895619916548645,
+      "se": 0.002404753018186507,
+      "t": 7.857613556837689,
+      "p": 3.91521012059404e-15,
+      "n_dates": 2584,
+      "p_holm": 1.9576050602970198e-14
+    },
+    "real": {
+      "mean": 0.0038085185581262495,
+      "se": 0.00132746847366258,
+      "t": 2.869008668520975,
+      "p": 0.0041176051354767,
+      "n_dates": 2584,
+      "p_holm": 0.0041176051354767
+    },
+    "untrained": {
+      "mean": 0.10504325205016374,
+      "se": 0.008383787545575346,
+      "t": 12.52933134089278,
+      "p": 5.15958418071196e-36,
+      "n_dates": 2584,
+      "p_holm": 4.6436257626407643e-35
+    },
+    "frequencies": {
+      "mean": 0.09516500454818838,
+      "se": 0.008277105772173762,
+      "t": 11.497376881194043,
+      "p": 1.3598549824195863e-30,
+      "n_dates": 2584,
+      "p_holm": 1.0878839859356691e-29
+    },
+    "token_hmm": {
+      "mean": 0.04506551689618326,
+      "se": 0.004976331281379938,
+      "t": 9.05597202999849,
+      "p": 1.3535676889857837e-19,
+      "n_dates": 2584,
+      "p_holm": 8.121406133914703e-19
+    },
+    "token_hmm_em": {
+      "mean": 0.024886774078011976,
+      "se": 0.0034542565313149167,
+      "t": 7.204668747789394,
+      "p": 5.818512440641942e-13,
+      "n_dates": 2584,
+      "p_holm": 2.327404976256777e-12
+    },
+    "garch": {
+      "mean": 0.0070846010806150305,
+      "se": 0.0013904630710910094,
+      "t": 5.095137891764495,
+      "p": 3.4848751200121353e-07,
+      "n_dates": 2584,
+      "p_holm": 6.969750240024271e-07
+    },
+    "token_hmm_refit": {
+      "mean": 0.028555255023142895,
+      "se": 0.002591094977783851,
+      "t": 11.020535822876724,
+      "p": 3.042425928747154e-28,
+      "n_dates": 2584,
+      "p_holm": 2.1296981501230078e-27
+    },
+    "pooled_token_hmm_em": {
+      "mean": 0.02168918291728718,
+      "se": 0.0030334506525270433,
+      "t": 7.150003544385604,
+      "p": 8.677565993651775e-13,
+      "n_dates": 2584,
+      "p_holm": 2.6032697980955325e-12
+    }
+  },
+  "by_source": {},
+  "events": {
+    "main": {
+      "us_market": {
+        "timing": {
+          "hmm": {
+            "episodes": [
+              {
+                "peak": "1990-07-16",
+                "trough": "1990-10-11",
+                "price_recovery": "1991-02-11",
+                "drawdown": 0.20795377547095872,
+                "entry": "1990-08-27",
+                "entry_delay": 30,
+                "entry_before_trough": true,
+                "calm": "1990-11-16",
+                "calm_delay": 26,
+                "price_recovery_delay": 84
+              },
+              {
+                "peak": "1998-07-17",
+                "trough": "1998-10-08",
+                "price_recovery": "1998-12-23",
+                "drawdown": 0.21919900622835442,
+                "entry": "1998-08-14",
+                "entry_delay": 20,
+                "entry_before_trough": true,
+                "calm": "1998-10-23",
+                "calm_delay": 11,
+                "price_recovery_delay": 53
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 2271,
+              "share_of_quiet_days": 0.01453104359313078,
+              "alarms_started": 18
+            }
+          },
+          "hmm_em": {
+            "episodes": [
+              {
+                "peak": "1990-07-16",
+                "trough": "1990-10-11",
+                "price_recovery": "1991-02-11",
+                "drawdown": 0.20795377547095872,
+                "entry": "1990-08-23",
+                "entry_delay": 28,
+                "entry_before_trough": true,
+                "calm": "1990-11-26",
+                "calm_delay": 31,
+                "price_recovery_delay": 84
+              },
+              {
+                "peak": "1998-07-17",
+                "trough": "1998-10-08",
+                "price_recovery": "1998-12-23",
+                "drawdown": 0.21919900622835442,
+                "entry": "1998-08-04",
+                "entry_delay": 12,
+                "entry_before_trough": true,
+                "calm": null,
+                "calm_delay": null,
+                "price_recovery_delay": 53
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 2271,
+              "share_of_quiet_days": 0.09731395860854249,
+              "alarms_started": 46
+            }
+          },
+          "hmm_refit": {
+            "episodes": [
+              {
+                "peak": "1990-07-16",
+                "trough": "1990-10-11",
+                "price_recovery": "1991-02-11",
+                "drawdown": 0.20795377547095872,
+                "entry": "1990-08-27",
+                "entry_delay": 30,
+                "entry_before_trough": true,
+                "calm": "1990-11-16",
+                "calm_delay": 26,
+                "price_recovery_delay": 84
+              },
+              {
+                "peak": "1998-07-17",
+                "trough": "1998-10-08",
+                "price_recovery": "1998-12-23",
+                "drawdown": 0.21919900622835442,
+                "entry": "1998-08-14",
+                "entry_delay": 20,
+                "entry_before_trough": true,
+                "calm": "1998-10-23",
+                "calm_delay": 11,
+                "price_recovery_delay": 53
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 2271,
+              "share_of_quiet_days": 0.014971378247468076,
+              "alarms_started": 18
+            }
+          },
+          "sim_real": {
+            "episodes": [
+              {
+                "peak": "1990-07-16",
+                "trough": "1990-10-11",
+                "price_recovery": "1991-02-11",
+                "drawdown": 0.20795377547095872,
+                "entry": "1990-08-27",
+                "entry_delay": 30,
+                "entry_before_trough": true,
+                "calm": "1990-11-16",
+                "calm_delay": 26,
+                "price_recovery_delay": 84,
+                "entry_delay_by_seed": [
+                  29,
+                  30,
+                  30,
+                  30,
+                  30
+                ],
+                "calm_delay_by_seed": [
+                  26,
+                  26,
+                  26,
+                  26,
+                  26
+                ]
+              },
+              {
+                "peak": "1998-07-17",
+                "trough": "1998-10-08",
+                "price_recovery": "1998-12-23",
+                "drawdown": 0.21919900622835442,
+                "entry": "1998-08-14",
+                "entry_delay": 20,
+                "entry_before_trough": true,
+                "calm": "1998-11-10",
+                "calm_delay": 23,
+                "price_recovery_delay": 53,
+                "entry_delay_by_seed": [
+                  20,
+                  20,
+                  20,
+                  20,
+                  21
+                ],
+                "calm_delay_by_seed": [
+                  21,
+                  23,
+                  23,
+                  11,
+                  21
+                ]
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 2271,
+              "share_of_quiet_days": 0.012769704975781594,
+              "alarms_started": 18,
+              "share_by_seed": [
+                0.014971378247468076,
+                0.011008366358432409,
+                0.016292382210479964,
+                0.013650374284456186,
+                0.011889035667107
+              ]
+            }
+          },
+          "untrained": {
+            "episodes": [
+              {
+                "peak": "1990-07-16",
+                "trough": "1990-10-11",
+                "price_recovery": "1991-02-11",
+                "drawdown": 0.20795377547095872,
+                "entry": null,
+                "entry_delay": null,
+                "entry_before_trough": false,
+                "calm": null,
+                "calm_delay": null,
+                "price_recovery_delay": 84,
+                "entry_delay_by_seed": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ],
+                "calm_delay_by_seed": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              },
+              {
+                "peak": "1998-07-17",
+                "trough": "1998-10-08",
+                "price_recovery": "1998-12-23",
+                "drawdown": 0.21919900622835442,
+                "entry": null,
+                "entry_delay": null,
+                "entry_before_trough": false,
+                "calm": null,
+                "calm_delay": null,
+                "price_recovery_delay": 53,
+                "entry_delay_by_seed": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ],
+                "calm_delay_by_seed": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 2271,
+              "share_of_quiet_days": 0.0,
+              "alarms_started": 0,
+              "share_by_seed": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "forecast_error_by_phase": {
+          "other": {
+            "n_days": 2252,
+            "mse": {
+              "hmm": 0.3644425260783448,
+              "hmm+r1": 0.35589371626991856,
+              "hmm+r2": 0.30635530006570927,
+              "har": 0.31617313782461176,
+              "har+r1": 0.3133581655556894,
+              "har+r2": 0.3024481614788793
+            }
+          },
+          "decline": {
+            "n_days": 120,
+            "mse": {
+              "hmm": 1.2121517820307042,
+              "hmm+r1": 1.1987168825696266,
+              "hmm+r2": 0.9390473004594396,
+              "har": 0.7836262963798144,
+              "har+r1": 0.7935132989278433,
+              "har+r2": 0.7647466315828846
+            }
+          },
+          "recovery": {
+            "n_days": 137,
+            "mse": {
+              "hmm": 0.3847393333971053,
+              "hmm+r1": 0.35723090373923094,
+              "hmm+r2": 0.23389169198387746,
+              "har": 0.33165440281338404,
+              "har+r1": 0.3423256908590443,
+              "har+r2": 0.2648893378323445
+            }
+          }
+        }
+      },
+      "us_consumer": {
+        "timing": {
+          "hmm": {
+            "episodes": [
+              {
+                "peak": "1990-07-16",
+                "trough": "1990-10-11",
+                "price_recovery": "1991-02-11",
+                "drawdown": 0.23927224252098123,
+                "entry": "1990-08-23",
+                "entry_delay": 28,
+                "entry_before_trough": true,
+                "calm": "1990-11-21",
+                "calm_delay": 29,
+                "price_recovery_delay": 84
+              },
+              {
+                "peak": "1998-07-17",
+                "trough": "1998-10-08",
+                "price_recovery": "1998-12-23",
+                "drawdown": 0.21143548187266437,
+                "entry": "1998-08-14",
+                "entry_delay": 20,
+                "entry_before_trough": true,
+                "calm": "1998-10-23",
+                "calm_delay": 11,
+                "price_recovery_delay": 53
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 2271,
+              "share_of_quiet_days": 0.006164685160722149,
+              "alarms_started": 11
+            }
+          },
+          "hmm_em": {
+            "episodes": [
+              {
+                "peak": "1990-07-16",
+                "trough": "1990-10-11",
+                "price_recovery": "1991-02-11",
+                "drawdown": 0.23927224252098123,
+                "entry": "1990-08-09",
+                "entry_delay": 18,
+                "entry_before_trough": true,
+                "calm": "1991-03-14",
+                "calm_delay": 106,
+                "price_recovery_delay": 84
+              },
+              {
+                "peak": "1998-07-17",
+                "trough": "1998-10-08",
+                "price_recovery": "1998-12-23",
+                "drawdown": 0.21143548187266437,
+                "entry": "1998-08-04",
+                "entry_delay": 12,
+                "entry_before_trough": true,
+                "calm": "1999-05-18",
+                "calm_delay": 152,
+                "price_recovery_delay": 53
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 2271,
+              "share_of_quiet_days": 0.08542492294143549,
+              "alarms_started": 51
+            }
+          },
+          "hmm_refit": {
+            "episodes": [
+              {
+                "peak": "1990-07-16",
+                "trough": "1990-10-11",
+                "price_recovery": "1991-02-11",
+                "drawdown": 0.23927224252098123,
+                "entry": "1990-08-23",
+                "entry_delay": 28,
+                "entry_before_trough": true,
+                "calm": "1990-11-21",
+                "calm_delay": 29,
+                "price_recovery_delay": 84
+              },
+              {
+                "peak": "1998-07-17",
+                "trough": "1998-10-08",
+                "price_recovery": "1998-12-23",
+                "drawdown": 0.21143548187266437,
+                "entry": "1998-08-14",
+                "entry_delay": 20,
+                "entry_before_trough": true,
+                "calm": "1998-10-23",
+                "calm_delay": 11,
+                "price_recovery_delay": 53
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 2271,
+              "share_of_quiet_days": 0.006164685160722149,
+              "alarms_started": 11
+            }
+          },
+          "sim_real": {
+            "episodes": [
+              {
+                "peak": "1990-07-16",
+                "trough": "1990-10-11",
+                "price_recovery": "1991-02-11",
+                "drawdown": 0.23927224252098123,
+                "entry": "1990-08-23",
+                "entry_delay": 28,
+                "entry_before_trough": true,
+                "calm": "1990-11-21",
+                "calm_delay": 29,
+                "price_recovery_delay": 84,
+                "entry_delay_by_seed": [
+                  28,
+                  28,
+                  28,
+                  28,
+                  28
+                ],
+                "calm_delay_by_seed": [
+                  29,
+                  29,
+                  29,
+                  29,
+                  29
+                ]
+              },
+              {
+                "peak": "1998-07-17",
+                "trough": "1998-10-08",
+                "price_recovery": "1998-12-23",
+                "drawdown": 0.21143548187266437,
+                "entry": "1998-08-14",
+                "entry_delay": 20,
+                "entry_before_trough": true,
+                "calm": "1998-11-06",
+                "calm_delay": 21,
+                "price_recovery_delay": 53,
+                "entry_delay_by_seed": [
+                  20,
+                  21,
+                  20,
+                  21,
+                  20
+                ],
+                "calm_delay_by_seed": [
+                  21,
+                  21,
+                  23,
+                  21,
+                  21
+                ]
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 2271,
+              "share_of_quiet_days": 0.005284015852047556,
+              "alarms_started": 9,
+              "share_by_seed": [
+                0.0066050198150594455,
+                0.0048436811977102595,
+                0.007485689123734038,
+                0.004403346543372964,
+                0.0048436811977102595
+              ]
+            }
+          },
+          "untrained": {
+            "episodes": [
+              {
+                "peak": "1990-07-16",
+                "trough": "1990-10-11",
+                "price_recovery": "1991-02-11",
+                "drawdown": 0.23927224252098123,
+                "entry": null,
+                "entry_delay": null,
+                "entry_before_trough": false,
+                "calm": null,
+                "calm_delay": null,
+                "price_recovery_delay": 84,
+                "entry_delay_by_seed": [
+                  null,
+                  null,
+                  null,
+                  63,
+                  61
+                ],
+                "calm_delay_by_seed": [
+                  null,
+                  null,
+                  null,
+                  12,
+                  28
+                ]
+              },
+              {
+                "peak": "1998-07-17",
+                "trough": "1998-10-08",
+                "price_recovery": "1998-12-23",
+                "drawdown": 0.21143548187266437,
+                "entry": null,
+                "entry_delay": null,
+                "entry_before_trough": false,
+                "calm": null,
+                "calm_delay": null,
+                "price_recovery_delay": 53,
+                "entry_delay_by_seed": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ],
+                "calm_delay_by_seed": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 2271,
+              "share_of_quiet_days": 0.0,
+              "alarms_started": 0,
+              "share_by_seed": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "forecast_error_by_phase": {
+          "other": {
+            "n_days": 2252,
+            "mse": {
+              "hmm": 0.37474478658767085,
+              "hmm+r1": 0.38059175712538096,
+              "hmm+r2": 0.33439375231973456,
+              "har": 0.36706071471207286,
+              "har+r1": 0.3624481173367673,
+              "har+r2": 0.34169355897165243
+            }
+          },
+          "decline": {
+            "n_days": 120,
+            "mse": {
+              "hmm": 1.3587376170180998,
+              "hmm+r1": 1.3342745357353816,
+              "hmm+r2": 1.1856462397333196,
+              "har": 1.0313755169377954,
+              "har+r1": 1.0165851657716887,
+              "har+r2": 1.0120263805515777
+            }
+          },
+          "recovery": {
+            "n_days": 137,
+            "mse": {
+              "hmm": 0.3737269092567146,
+              "hmm+r1": 0.37076598565068625,
+              "hmm+r2": 0.24708703049838737,
+              "har": 0.3274315107258575,
+              "har+r1": 0.3406559463140919,
+              "har+r2": 0.2586136990593496
+            }
+          }
+        }
+      },
+      "us_manufacturing": {
+        "timing": {
+          "hmm": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 2528,
+              "share_of_quiet_days": 0.00949367088607595,
+              "alarms_started": 10
+            }
+          },
+          "hmm_em": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 2528,
+              "share_of_quiet_days": 0.04588607594936709,
+              "alarms_started": 29
+            }
+          },
+          "hmm_refit": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 2528,
+              "share_of_quiet_days": 0.010284810126582278,
+              "alarms_started": 11
+            }
+          },
+          "sim_real": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 2528,
+              "share_of_quiet_days": 0.007120253164556962,
+              "alarms_started": 11,
+              "share_by_seed": [
+                0.00949367088607595,
+                0.006724683544303798,
+                0.007515822784810127,
+                0.007120253164556962,
+                0.005933544303797469
+              ]
+            }
+          },
+          "untrained": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 2528,
+              "share_of_quiet_days": 0.0,
+              "alarms_started": 0,
+              "share_by_seed": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "forecast_error_by_phase": {
+          "other": {
+            "n_days": 2509,
+            "mse": {
+              "hmm": 0.3115506582945949,
+              "hmm+r1": 0.3076362214035164,
+              "hmm+r2": 0.29147897778375165,
+              "har": 0.29547163549161554,
+              "har+r1": 0.28378018250389403,
+              "har+r2": 0.2866562150500798
+            }
+          },
+          "decline": {
+            "n_days": 0
+          },
+          "recovery": {
+            "n_days": 0
+          }
+        }
+      },
+      "us_hitec": {
+        "timing": {
+          "hmm": {
+            "episodes": [
+              {
+                "peak": "1990-06-04",
+                "trough": "1990-10-11",
+                "price_recovery": "1991-04-17",
+                "drawdown": 0.24846229771270834,
+                "entry": "1990-08-24",
+                "entry_delay": 58,
+                "entry_before_trough": true,
+                "calm": "1990-11-21",
+                "calm_delay": 29,
+                "price_recovery_delay": 129
+              },
+              {
+                "peak": "1998-07-20",
+                "trough": "1998-08-31",
+                "price_recovery": "1998-11-09",
+                "drawdown": 0.20815113466438617,
+                "entry": "1998-08-17",
+                "entry_delay": 20,
+                "entry_before_trough": true,
+                "calm": "1999-09-30",
+                "calm_delay": 273,
+                "price_recovery_delay": 49
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 2229,
+              "share_of_quiet_days": 0.11081202332884701,
+              "alarms_started": 51
+            }
+          },
+          "hmm_em": {
+            "episodes": [
+              {
+                "peak": "1990-06-04",
+                "trough": "1990-10-11",
+                "price_recovery": "1991-04-17",
+                "drawdown": 0.24846229771270834,
+                "entry": "1990-08-23",
+                "entry_delay": 57,
+                "entry_before_trough": true,
+                "calm": "1990-12-19",
+                "calm_delay": 48,
+                "price_recovery_delay": 129
+              },
+              {
+                "peak": "1998-07-20",
+                "trough": "1998-08-31",
+                "price_recovery": "1998-11-09",
+                "drawdown": 0.20815113466438617,
+                "entry": "1998-08-14",
+                "entry_delay": 19,
+                "entry_before_trough": true,
+                "calm": null,
+                "calm_delay": null,
+                "price_recovery_delay": 49
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 2229,
+              "share_of_quiet_days": 0.24315836698070883,
+              "alarms_started": 41
+            }
+          },
+          "hmm_refit": {
+            "episodes": [
+              {
+                "peak": "1990-06-04",
+                "trough": "1990-10-11",
+                "price_recovery": "1991-04-17",
+                "drawdown": 0.24846229771270834,
+                "entry": "1990-08-24",
+                "entry_delay": 58,
+                "entry_before_trough": true,
+                "calm": "1990-11-21",
+                "calm_delay": 29,
+                "price_recovery_delay": 129
+              },
+              {
+                "peak": "1998-07-20",
+                "trough": "1998-08-31",
+                "price_recovery": "1998-11-09",
+                "drawdown": 0.20815113466438617,
+                "entry": "1998-08-17",
+                "entry_delay": 20,
+                "entry_before_trough": true,
+                "calm": "1999-09-30",
+                "calm_delay": 273,
+                "price_recovery_delay": 49
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 2229,
+              "share_of_quiet_days": 0.10677433826828174,
+              "alarms_started": 51
+            }
+          },
+          "sim_real": {
+            "episodes": [
+              {
+                "peak": "1990-06-04",
+                "trough": "1990-10-11",
+                "price_recovery": "1991-04-17",
+                "drawdown": 0.24846229771270834,
+                "entry": "1990-08-24",
+                "entry_delay": 58,
+                "entry_before_trough": true,
+                "calm": "1990-11-21",
+                "calm_delay": 29,
+                "price_recovery_delay": 129,
+                "entry_delay_by_seed": [
+                  58,
+                  58,
+                  58,
+                  57,
+                  58
+                ],
+                "calm_delay_by_seed": [
+                  29,
+                  29,
+                  29,
+                  29,
+                  29
+                ]
+              },
+              {
+                "peak": "1998-07-20",
+                "trough": "1998-08-31",
+                "price_recovery": "1998-11-09",
+                "drawdown": 0.20815113466438617,
+                "entry": "1998-08-17",
+                "entry_delay": 20,
+                "entry_before_trough": true,
+                "calm": "1999-09-28",
+                "calm_delay": 271,
+                "price_recovery_delay": 49,
+                "entry_delay_by_seed": [
+                  20,
+                  20,
+                  20,
+                  20,
+                  20
+                ],
+                "calm_delay_by_seed": [
+                  269,
+                  271,
+                  270,
+                  269,
+                  286
+                ]
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 2229,
+              "share_of_quiet_days": 0.09600717810677434,
+              "alarms_started": 51,
+              "share_by_seed": [
+                0.10677433826828174,
+                0.08075370121130551,
+                0.1063257065948856,
+                0.08838043965903992,
+                0.0955585464333782
+              ]
+            }
+          },
+          "untrained": {
+            "episodes": [
+              {
+                "peak": "1990-06-04",
+                "trough": "1990-10-11",
+                "price_recovery": "1991-04-17",
+                "drawdown": 0.24846229771270834,
+                "entry": null,
+                "entry_delay": null,
+                "entry_before_trough": false,
+                "calm": null,
+                "calm_delay": null,
+                "price_recovery_delay": 129,
+                "entry_delay_by_seed": [
+                  null,
+                  null,
+                  96,
+                  null,
+                  90
+                ],
+                "calm_delay_by_seed": [
+                  null,
+                  null,
+                  6,
+                  null,
+                  0
+                ]
+              },
+              {
+                "peak": "1998-07-20",
+                "trough": "1998-08-31",
+                "price_recovery": "1998-11-09",
+                "drawdown": 0.20815113466438617,
+                "entry": null,
+                "entry_delay": null,
+                "entry_before_trough": false,
+                "calm": null,
+                "calm_delay": null,
+                "price_recovery_delay": 49,
+                "entry_delay_by_seed": [
+                  58,
+                  null,
+                  null,
+                  56,
+                  null
+                ],
+                "calm_delay_by_seed": [
+                  0,
+                  null,
+                  null,
+                  0,
+                  null
+                ]
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 2229,
+              "share_of_quiet_days": 0.014356213548676536,
+              "alarms_started": 23,
+              "share_by_seed": [
+                0.018393898609241812,
+                0.014804845222072678,
+                0.01570210856886496,
+                0.017496635262449527,
+                0.021982951996410947
+              ]
+            }
+          }
+        },
+        "forecast_error_by_phase": {
+          "other": {
+            "n_days": 2210,
+            "mse": {
+              "hmm": 0.3464797495905543,
+              "hmm+r1": 0.35348057401269706,
+              "hmm+r2": 0.2543026132088864,
+              "har": 0.27219808758853525,
+              "har+r1": 0.2737956604269261,
+              "har+r2": 0.2448122163717999
+            }
+          },
+          "decline": {
+            "n_days": 121,
+            "mse": {
+              "hmm": 1.285840591824081,
+              "hmm+r1": 1.2820985611490454,
+              "hmm+r2": 1.051477867101567,
+              "har": 0.8316898769334968,
+              "har+r1": 0.8599180897864567,
+              "har+r2": 0.8406200055153322
+            }
+          },
+          "recovery": {
+            "n_days": 178,
+            "mse": {
+              "hmm": 0.3150825053845589,
+              "hmm+r1": 0.32339126394418477,
+              "hmm+r2": 0.28502670884285297,
+              "har": 0.2531913924003747,
+              "har+r1": 0.2553774092756511,
+              "har+r2": 0.23605212512860801
+            }
+          }
+        }
+      },
+      "us_health": {
+        "timing": {
+          "hmm": {
+            "episodes": [
+              {
+                "peak": "1992-01-09",
+                "trough": "1993-08-13",
+                "price_recovery": "1995-06-19",
+                "drawdown": 0.34734969521093495,
+                "entry": "1992-04-20",
+                "entry_delay": 70,
+                "entry_before_trough": true,
+                "calm": "1993-08-13",
+                "calm_delay": 0,
+                "price_recovery_delay": 466
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 1658,
+              "share_of_quiet_days": 0.08383594692400483,
+              "alarms_started": 36
+            }
+          },
+          "hmm_em": {
+            "episodes": [
+              {
+                "peak": "1992-01-09",
+                "trough": "1993-08-13",
+                "price_recovery": "1995-06-19",
+                "drawdown": 0.34734969521093495,
+                "entry": "1992-01-20",
+                "entry_delay": 7,
+                "entry_before_trough": true,
+                "calm": "1993-10-01",
+                "calm_delay": 34,
+                "price_recovery_delay": 466
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 1658,
+              "share_of_quiet_days": 0.5874547647768396,
+              "alarms_started": 76
+            }
+          },
+          "hmm_refit": {
+            "episodes": [
+              {
+                "peak": "1992-01-09",
+                "trough": "1993-08-13",
+                "price_recovery": "1995-06-19",
+                "drawdown": 0.34734969521093495,
+                "entry": "1992-04-20",
+                "entry_delay": 70,
+                "entry_before_trough": true,
+                "calm": "1993-08-13",
+                "calm_delay": 0,
+                "price_recovery_delay": 466
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 1658,
+              "share_of_quiet_days": 0.0735826296743064,
+              "alarms_started": 37
+            }
+          },
+          "sim_real": {
+            "episodes": [
+              {
+                "peak": "1992-01-09",
+                "trough": "1993-08-13",
+                "price_recovery": "1995-06-19",
+                "drawdown": 0.34734969521093495,
+                "entry": "1992-04-20",
+                "entry_delay": 70,
+                "entry_before_trough": true,
+                "calm": "1993-08-13",
+                "calm_delay": 0,
+                "price_recovery_delay": 466,
+                "entry_delay_by_seed": [
+                  70,
+                  70,
+                  70,
+                  69,
+                  70
+                ],
+                "calm_delay_by_seed": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 1658,
+              "share_of_quiet_days": 0.0735826296743064,
+              "alarms_started": 39,
+              "share_by_seed": [
+                0.0735826296743064,
+                0.06815440289505428,
+                0.07237635705669482,
+                0.07720144752714113,
+                0.07056694813027745
+              ]
+            }
+          },
+          "untrained": {
+            "episodes": [
+              {
+                "peak": "1992-01-09",
+                "trough": "1993-08-13",
+                "price_recovery": "1995-06-19",
+                "drawdown": 0.34734969521093495,
+                "entry": null,
+                "entry_delay": null,
+                "entry_before_trough": false,
+                "calm": null,
+                "calm_delay": null,
+                "price_recovery_delay": 466,
+                "entry_delay_by_seed": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ],
+                "calm_delay_by_seed": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 1658,
+              "share_of_quiet_days": 0.0,
+              "alarms_started": 0,
+              "share_by_seed": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "forecast_error_by_phase": {
+          "other": {
+            "n_days": 1639,
+            "mse": {
+              "hmm": 0.8126317142101038,
+              "hmm+r1": 0.8061207830504203,
+              "hmm+r2": 0.4490853023026638,
+              "har": 0.45456903589696146,
+              "har+r1": 0.4773156505725706,
+              "har+r2": 0.3959859577042148
+            }
+          },
+          "decline": {
+            "n_days": 404,
+            "mse": {
+              "hmm": 0.7678606436698296,
+              "hmm+r1": 0.7719846916332723,
+              "hmm+r2": 0.45097836927466045,
+              "har": 0.4722644530482532,
+              "har+r1": 0.4932036439214695,
+              "har+r2": 0.4193762095160339
+            }
+          },
+          "recovery": {
+            "n_days": 466,
+            "mse": {
+              "hmm": 0.2781197054055745,
+              "hmm+r1": 0.27321853560795145,
+              "hmm+r2": 0.2326016113393738,
+              "har": 0.25978755812839105,
+              "har+r1": 0.24166209636654196,
+              "har+r2": 0.24796397069992498
+            }
+          }
+        }
+      },
+      "us_other": {
+        "timing": {
+          "hmm": {
+            "episodes": [
+              {
+                "peak": "1998-07-14",
+                "trough": "1998-10-08",
+                "price_recovery": "1999-04-22",
+                "drawdown": 0.33278582417936886,
+                "entry": "1998-08-18",
+                "entry_delay": 25,
+                "entry_before_trough": true,
+                "calm": "1998-11-18",
+                "calm_delay": 29,
+                "price_recovery_delay": 134
+              },
+              {
+                "peak": "1999-05-13",
+                "trough": "1999-10-15",
+                "price_recovery": null,
+                "drawdown": 0.2088930332495057,
+                "entry": null,
+                "entry_delay": null,
+                "entry_before_trough": false,
+                "calm": null,
+                "calm_delay": null,
+                "price_recovery_delay": null
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 1670,
+              "share_of_quiet_days": 0.0017964071856287425,
+              "alarms_started": 2
+            }
+          },
+          "hmm_em": {
+            "episodes": [
+              {
+                "peak": "1998-07-14",
+                "trough": "1998-10-08",
+                "price_recovery": "1999-04-22",
+                "drawdown": 0.33278582417936886,
+                "entry": "1998-08-04",
+                "entry_delay": 15,
+                "entry_before_trough": true,
+                "calm": "1999-07-02",
+                "calm_delay": 184,
+                "price_recovery_delay": 134
+              },
+              {
+                "peak": "1999-05-13",
+                "trough": "1999-10-15",
+                "price_recovery": null,
+                "drawdown": 0.2088930332495057,
+                "entry": "1999-05-27",
+                "entry_delay": 10,
+                "entry_before_trough": true,
+                "calm": null,
+                "calm_delay": null,
+                "price_recovery_delay": null
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 1670,
+              "share_of_quiet_days": 0.017365269461077845,
+              "alarms_started": 8
+            }
+          },
+          "hmm_refit": {
+            "episodes": [
+              {
+                "peak": "1998-07-14",
+                "trough": "1998-10-08",
+                "price_recovery": "1999-04-22",
+                "drawdown": 0.33278582417936886,
+                "entry": "1998-08-18",
+                "entry_delay": 25,
+                "entry_before_trough": true,
+                "calm": "1998-11-18",
+                "calm_delay": 29,
+                "price_recovery_delay": 134
+              },
+              {
+                "peak": "1999-05-13",
+                "trough": "1999-10-15",
+                "price_recovery": null,
+                "drawdown": 0.2088930332495057,
+                "entry": null,
+                "entry_delay": null,
+                "entry_before_trough": false,
+                "calm": null,
+                "calm_delay": null,
+                "price_recovery_delay": null
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 1670,
+              "share_of_quiet_days": 0.0017964071856287425,
+              "alarms_started": 2
+            }
+          },
+          "sim_real": {
+            "episodes": [
+              {
+                "peak": "1998-07-14",
+                "trough": "1998-10-08",
+                "price_recovery": "1999-04-22",
+                "drawdown": 0.33278582417936886,
+                "entry": "1998-08-17",
+                "entry_delay": 24,
+                "entry_before_trough": true,
+                "calm": "1998-11-16",
+                "calm_delay": 27,
+                "price_recovery_delay": 134,
+                "entry_delay_by_seed": [
+                  24,
+                  24,
+                  24,
+                  24,
+                  24
+                ],
+                "calm_delay_by_seed": [
+                  27,
+                  27,
+                  29,
+                  29,
+                  27
+                ]
+              },
+              {
+                "peak": "1999-05-13",
+                "trough": "1999-10-15",
+                "price_recovery": null,
+                "drawdown": 0.2088930332495057,
+                "entry": null,
+                "entry_delay": null,
+                "entry_before_trough": false,
+                "calm": null,
+                "calm_delay": null,
+                "price_recovery_delay": null,
+                "entry_delay_by_seed": [
+                  111,
+                  null,
+                  null,
+                  null,
+                  null
+                ],
+                "calm_delay_by_seed": [
+                  4,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 1670,
+              "share_of_quiet_days": 0.0029940119760479044,
+              "alarms_started": 3,
+              "share_by_seed": [
+                0.0023952095808383233,
+                0.0011976047904191617,
+                0.0029940119760479044,
+                0.0029940119760479044,
+                0.0011976047904191617
+              ]
+            }
+          },
+          "untrained": {
+            "episodes": [
+              {
+                "peak": "1998-07-14",
+                "trough": "1998-10-08",
+                "price_recovery": "1999-04-22",
+                "drawdown": 0.33278582417936886,
+                "entry": null,
+                "entry_delay": null,
+                "entry_before_trough": false,
+                "calm": null,
+                "calm_delay": null,
+                "price_recovery_delay": 134,
+                "entry_delay_by_seed": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ],
+                "calm_delay_by_seed": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              },
+              {
+                "peak": "1999-05-13",
+                "trough": "1999-10-15",
+                "price_recovery": null,
+                "drawdown": 0.2088930332495057,
+                "entry": null,
+                "entry_delay": null,
+                "entry_before_trough": false,
+                "calm": null,
+                "calm_delay": null,
+                "price_recovery_delay": null,
+                "entry_delay_by_seed": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ],
+                "calm_delay_by_seed": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 1670,
+              "share_of_quiet_days": 0.0,
+              "alarms_started": 0,
+              "share_by_seed": [
+                0.0,
+                0.0,
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "forecast_error_by_phase": {
+          "other": {
+            "n_days": 1670,
+            "mse": {
+              "hmm": 0.3439178584952739,
+              "hmm+r1": 0.33876040962310894,
+              "hmm+r2": 0.2937804074713804,
+              "har": 0.34019896763547997,
+              "har+r1": 0.31994028517267187,
+              "har+r2": 0.31768576278417626
+            }
+          },
+          "decline": {
+            "n_days": 372,
+            "mse": {
+              "hmm": 0.8263584747145335,
+              "hmm+r1": 0.7995244495228604,
+              "hmm+r2": 0.5182577313665913,
+              "har": 0.47344791467867353,
+              "har+r1": 0.49619064653311273,
+              "har+r2": 0.4511871040630296
+            }
+          },
+          "recovery": {
+            "n_days": 467,
+            "mse": {
+              "hmm": 0.46487101206161796,
+              "hmm+r1": 0.4628542771639597,
+              "hmm+r2": 0.21700457867672696,
+              "har": 0.2646095688307185,
+              "har+r1": 0.27030655722891594,
+              "har+r2": 0.23045765338575053
+            }
+          }
+        }
+      },
+      "gold_miners": {
+        "timing": {
+          "hmm": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 0,
+              "share_of_quiet_days": null,
+              "alarms_started": 0
+            }
+          },
+          "hmm_em": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 0,
+              "share_of_quiet_days": null,
+              "alarms_started": 0
+            }
+          },
+          "hmm_refit": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 0,
+              "share_of_quiet_days": null,
+              "alarms_started": 0
+            }
+          },
+          "sim_real": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 0,
+              "share_of_quiet_days": null,
+              "alarms_started": 0,
+              "share_by_seed": [
+                null,
+                null,
+                null,
+                null,
+                null
+              ]
+            }
+          },
+          "untrained": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 0,
+              "share_of_quiet_days": null,
+              "alarms_started": 0,
+              "share_by_seed": [
+                null,
+                null,
+                null,
+                null,
+                null
+              ]
+            }
+          }
+        },
+        "forecast_error_by_phase": {
+          "other": {
+            "n_days": 0
+          },
+          "decline": {
+            "n_days": 2192,
+            "mse": {
+              "hmm": 0.523398869824225,
+              "hmm+r1": 0.5267100979184224,
+              "hmm+r2": 0.4161608470631169,
+              "har": 0.458273522070829,
+              "har+r1": 0.4552959134709115,
+              "har+r2": 0.40581290753934224
+            }
+          },
+          "recovery": {
+            "n_days": 317,
+            "mse": {
+              "hmm": 1.4132908889891753,
+              "hmm+r1": 1.461226506983825,
+              "hmm+r2": 0.9263297881094303,
+              "har": 0.763212059777703,
+              "har+r1": 0.7638535064589981,
+              "har+r2": 0.7324698440787842
+            }
+          }
+        }
+      },
+      "us_treasury_10y": {
+        "timing": {
+          "hmm": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 2503,
+              "share_of_quiet_days": 0.31442269276867757,
+              "alarms_started": 169
+            }
+          },
+          "hmm_em": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 2503,
+              "share_of_quiet_days": 0.7750699161006792,
+              "alarms_started": 97
+            }
+          },
+          "hmm_refit": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 2503,
+              "share_of_quiet_days": 0.16939672393128247,
+              "alarms_started": 103
+            }
+          },
+          "sim_real": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 2503,
+              "share_of_quiet_days": 0.29165001997602874,
+              "alarms_started": 185,
+              "share_by_seed": [
+                0.3036356372353176,
+                0.2820615261685977,
+                0.30803036356372354,
+                0.30123851378345984,
+                0.25888933280063925
+              ]
+            }
+          },
+          "untrained": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 2503,
+              "share_of_quiet_days": 0.300039952057531,
+              "alarms_started": 484,
+              "share_by_seed": [
+                0.278465840990811,
+                0.2808629644426688,
+                0.30403515781062723,
+                0.32241310427487013,
+                0.26767878545745105
+              ]
+            }
+          }
+        },
+        "forecast_error_by_phase": {
+          "other": {
+            "n_days": 2484,
+            "mse": {
+              "hmm": 0.22023926144933556,
+              "hmm+r1": 0.208547527693331,
+              "hmm+r2": 0.18059396323618224,
+              "har": 0.1355430317553713,
+              "har+r1": 0.1301930094172919,
+              "har+r2": 0.126876049212514
+            }
+          },
+          "decline": {
+            "n_days": 0
+          },
+          "recovery": {
+            "n_days": 0
+          }
+        }
+      },
+      "gold": {
+        "timing": {
+          "hmm": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 0,
+              "share_of_quiet_days": null,
+              "alarms_started": 0
+            }
+          },
+          "hmm_em": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 0,
+              "share_of_quiet_days": null,
+              "alarms_started": 0
+            }
+          },
+          "hmm_refit": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 0,
+              "share_of_quiet_days": null,
+              "alarms_started": 0
+            }
+          },
+          "sim_real": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 0,
+              "share_of_quiet_days": null,
+              "alarms_started": 0,
+              "share_by_seed": [
+                null,
+                null,
+                null,
+                null,
+                null
+              ]
+            }
+          },
+          "untrained": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 0,
+              "share_of_quiet_days": null,
+              "alarms_started": 0,
+              "share_by_seed": [
+                null,
+                null,
+                null,
+                null,
+                null
+              ]
+            }
+          }
+        },
+        "forecast_error_by_phase": {
+          "other": {
+            "n_days": 0
+          },
+          "decline": {
+            "n_days": 2416,
+            "mse": {
+              "hmm": 1.0265572798829463,
+              "hmm+r1": 0.969788353912391,
+              "hmm+r2": 0.5312585960360249,
+              "har": 0.5611544065250925,
+              "har+r1": 0.5457804831286412,
+              "har+r2": 0.4917875684409503
+            }
+          },
+          "recovery": {
+            "n_days": 94,
+            "mse": {
+              "hmm": 1.2753675851676243,
+              "hmm+r1": 1.273574404882659,
+              "hmm+r2": 1.604487457540659,
+              "har": 1.7756846714217698,
+              "har+r1": 1.7061929557710152,
+              "har+r2": 1.782794280389183
+            }
+          }
+        }
+      },
+      "us_dollar": {
+        "timing": {
+          "hmm": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 0,
+              "share_of_quiet_days": null,
+              "alarms_started": 0
+            }
+          },
+          "hmm_em": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 0,
+              "share_of_quiet_days": null,
+              "alarms_started": 0
+            }
+          },
+          "hmm_refit": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 0,
+              "share_of_quiet_days": null,
+              "alarms_started": 0
+            }
+          },
+          "sim_real": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 0,
+              "share_of_quiet_days": null,
+              "alarms_started": 0,
+              "share_by_seed": [
+                null,
+                null,
+                null,
+                null,
+                null
+              ]
+            }
+          },
+          "untrained": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 0,
+              "share_of_quiet_days": null,
+              "alarms_started": 0,
+              "share_by_seed": [
+                null,
+                null,
+                null,
+                null,
+                null
+              ]
+            }
+          }
+        },
+        "forecast_error_by_phase": {
+          "other": {
+            "n_days": 0
+          },
+          "decline": {
+            "n_days": 1334,
+            "mse": {
+              "hmm": 0.34715936271553927,
+              "hmm+r1": 0.3492371688606789,
+              "hmm+r2": 0.27816029641075835,
+              "har": 0.29989163294443205,
+              "har+r1": 0.293270708450634,
+              "har+r2": 0.2605407913038199
+            }
+          },
+          "recovery": {
+            "n_days": 1171,
+            "mse": {
+              "hmm": 0.43547880897577157,
+              "hmm+r1": 0.4309980702278363,
+              "hmm+r2": 0.38248149415628047,
+              "har": 0.36461900617188947,
+              "har+r1": 0.3680374714796596,
+              "har+r2": 0.35578877178820917
+            }
+          }
+        }
+      }
+    },
+    "other_architecture": {
+      "us_market": {
+        "timing": {
+          "hmm": {
+            "episodes": [
+              {
+                "peak": "1990-07-16",
+                "trough": "1990-10-11",
+                "price_recovery": "1991-02-11",
+                "drawdown": 0.20795377547095872,
+                "entry": "1990-08-27",
+                "entry_delay": 30,
+                "entry_before_trough": true,
+                "calm": "1990-11-16",
+                "calm_delay": 26,
+                "price_recovery_delay": 84
+              },
+              {
+                "peak": "1998-07-17",
+                "trough": "1998-10-08",
+                "price_recovery": "1998-12-23",
+                "drawdown": 0.21919900622835442,
+                "entry": "1998-08-14",
+                "entry_delay": 20,
+                "entry_before_trough": true,
+                "calm": "1998-10-23",
+                "calm_delay": 11,
+                "price_recovery_delay": 53
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 2271,
+              "share_of_quiet_days": 0.01453104359313078,
+              "alarms_started": 18
+            }
+          },
+          "hmm_em": {
+            "episodes": [
+              {
+                "peak": "1990-07-16",
+                "trough": "1990-10-11",
+                "price_recovery": "1991-02-11",
+                "drawdown": 0.20795377547095872,
+                "entry": "1990-08-23",
+                "entry_delay": 28,
+                "entry_before_trough": true,
+                "calm": "1990-11-26",
+                "calm_delay": 31,
+                "price_recovery_delay": 84
+              },
+              {
+                "peak": "1998-07-17",
+                "trough": "1998-10-08",
+                "price_recovery": "1998-12-23",
+                "drawdown": 0.21919900622835442,
+                "entry": "1998-08-04",
+                "entry_delay": 12,
+                "entry_before_trough": true,
+                "calm": null,
+                "calm_delay": null,
+                "price_recovery_delay": 53
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 2271,
+              "share_of_quiet_days": 0.09731395860854249,
+              "alarms_started": 46
+            }
+          },
+          "hmm_refit": {
+            "episodes": [
+              {
+                "peak": "1990-07-16",
+                "trough": "1990-10-11",
+                "price_recovery": "1991-02-11",
+                "drawdown": 0.20795377547095872,
+                "entry": "1990-08-27",
+                "entry_delay": 30,
+                "entry_before_trough": true,
+                "calm": "1990-11-16",
+                "calm_delay": 26,
+                "price_recovery_delay": 84
+              },
+              {
+                "peak": "1998-07-17",
+                "trough": "1998-10-08",
+                "price_recovery": "1998-12-23",
+                "drawdown": 0.21919900622835442,
+                "entry": "1998-08-14",
+                "entry_delay": 20,
+                "entry_before_trough": true,
+                "calm": "1998-10-23",
+                "calm_delay": 11,
+                "price_recovery_delay": 53
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 2271,
+              "share_of_quiet_days": 0.014971378247468076,
+              "alarms_started": 18
+            }
+          },
+          "sim_real": {
+            "episodes": [
+              {
+                "peak": "1990-07-16",
+                "trough": "1990-10-11",
+                "price_recovery": "1991-02-11",
+                "drawdown": 0.20795377547095872,
+                "entry": "1990-08-24",
+                "entry_delay": 29,
+                "entry_before_trough": true,
+                "calm": "1990-11-16",
+                "calm_delay": 26,
+                "price_recovery_delay": 84,
+                "entry_delay_by_seed": [
+                  29,
+                  30,
+                  29,
+                  29,
+                  29
+                ],
+                "calm_delay_by_seed": [
+                  26,
+                  26,
+                  26,
+                  26,
+                  26
+                ]
+              },
+              {
+                "peak": "1998-07-17",
+                "trough": "1998-10-08",
+                "price_recovery": "1998-12-23",
+                "drawdown": 0.21919900622835442,
+                "entry": "1998-08-14",
+                "entry_delay": 20,
+                "entry_before_trough": true,
+                "calm": "1998-10-23",
+                "calm_delay": 11,
+                "price_recovery_delay": 53,
+                "entry_delay_by_seed": [
+                  20,
+                  20,
+                  20,
+                  20,
+                  20
+                ],
+                "calm_delay_by_seed": [
+                  11,
+                  11,
+                  11,
+                  11,
+                  11
+                ]
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 2271,
+              "share_of_quiet_days": 0.011008366358432409,
+              "alarms_started": 15,
+              "share_by_seed": [
+                0.011889035667107,
+                0.010127697049757816,
+                0.013210039630118891,
+                0.011889035667107,
+                0.011889035667107
+              ]
+            }
+          },
+          "untrained": {
+            "episodes": [
+              {
+                "peak": "1990-07-16",
+                "trough": "1990-10-11",
+                "price_recovery": "1991-02-11",
+                "drawdown": 0.20795377547095872,
+                "entry": "1990-08-24",
+                "entry_delay": 29,
+                "entry_before_trough": true,
+                "calm": "1990-11-16",
+                "calm_delay": 26,
+                "price_recovery_delay": 84,
+                "entry_delay_by_seed": [
+                  29,
+                  29,
+                  29,
+                  29,
+                  29
+                ],
+                "calm_delay_by_seed": [
+                  26,
+                  26,
+                  26,
+                  9,
+                  26
+                ]
+              },
+              {
+                "peak": "1998-07-17",
+                "trough": "1998-10-08",
+                "price_recovery": "1998-12-23",
+                "drawdown": 0.21919900622835442,
+                "entry": "1998-08-14",
+                "entry_delay": 20,
+                "entry_before_trough": true,
+                "calm": "1998-10-21",
+                "calm_delay": 9,
+                "price_recovery_delay": 53,
+                "entry_delay_by_seed": [
+                  19,
+                  20,
+                  20,
+                  12,
+                  12
+                ],
+                "calm_delay_by_seed": [
+                  9,
+                  9,
+                  9,
+                  9,
+                  8
+                ]
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 2271,
+              "share_of_quiet_days": 0.016292382210479964,
+              "alarms_started": 21,
+              "share_by_seed": [
+                0.015852047556142668,
+                0.017613386173491855,
+                0.01893439013650374,
+                0.01673271686481726,
+                0.015411712901805373
+              ]
+            }
+          }
+        },
+        "forecast_error_by_phase": {
+          "other": {
+            "n_days": 2252,
+            "mse": {
+              "hmm": 0.3644425260783448,
+              "hmm+r1": 0.35374830229378873,
+              "hmm+r2": 0.30235064944858214,
+              "har": 0.31617313782461176,
+              "har+r1": 0.31228332372137135,
+              "har+r2": 0.300485991554496
+            }
+          },
+          "decline": {
+            "n_days": 120,
+            "mse": {
+              "hmm": 1.2121517820307042,
+              "hmm+r1": 1.2406108404831717,
+              "hmm+r2": 0.971346221898347,
+              "har": 0.7836262963798144,
+              "har+r1": 0.7985282703559519,
+              "har+r2": 0.7630310979140009
+            }
+          },
+          "recovery": {
+            "n_days": 137,
+            "mse": {
+              "hmm": 0.3847393333971053,
+              "hmm+r1": 0.36453280919775854,
+              "hmm+r2": 0.24394121417149864,
+              "har": 0.33165440281338404,
+              "har+r1": 0.3435413926529569,
+              "har+r2": 0.26890659261139893
+            }
+          }
+        }
+      },
+      "us_consumer": {
+        "timing": {
+          "hmm": {
+            "episodes": [
+              {
+                "peak": "1990-07-16",
+                "trough": "1990-10-11",
+                "price_recovery": "1991-02-11",
+                "drawdown": 0.23927224252098123,
+                "entry": "1990-08-23",
+                "entry_delay": 28,
+                "entry_before_trough": true,
+                "calm": "1990-11-21",
+                "calm_delay": 29,
+                "price_recovery_delay": 84
+              },
+              {
+                "peak": "1998-07-17",
+                "trough": "1998-10-08",
+                "price_recovery": "1998-12-23",
+                "drawdown": 0.21143548187266437,
+                "entry": "1998-08-14",
+                "entry_delay": 20,
+                "entry_before_trough": true,
+                "calm": "1998-10-23",
+                "calm_delay": 11,
+                "price_recovery_delay": 53
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 2271,
+              "share_of_quiet_days": 0.006164685160722149,
+              "alarms_started": 11
+            }
+          },
+          "hmm_em": {
+            "episodes": [
+              {
+                "peak": "1990-07-16",
+                "trough": "1990-10-11",
+                "price_recovery": "1991-02-11",
+                "drawdown": 0.23927224252098123,
+                "entry": "1990-08-09",
+                "entry_delay": 18,
+                "entry_before_trough": true,
+                "calm": "1991-03-14",
+                "calm_delay": 106,
+                "price_recovery_delay": 84
+              },
+              {
+                "peak": "1998-07-17",
+                "trough": "1998-10-08",
+                "price_recovery": "1998-12-23",
+                "drawdown": 0.21143548187266437,
+                "entry": "1998-08-04",
+                "entry_delay": 12,
+                "entry_before_trough": true,
+                "calm": "1999-05-18",
+                "calm_delay": 152,
+                "price_recovery_delay": 53
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 2271,
+              "share_of_quiet_days": 0.08542492294143549,
+              "alarms_started": 51
+            }
+          },
+          "hmm_refit": {
+            "episodes": [
+              {
+                "peak": "1990-07-16",
+                "trough": "1990-10-11",
+                "price_recovery": "1991-02-11",
+                "drawdown": 0.23927224252098123,
+                "entry": "1990-08-23",
+                "entry_delay": 28,
+                "entry_before_trough": true,
+                "calm": "1990-11-21",
+                "calm_delay": 29,
+                "price_recovery_delay": 84
+              },
+              {
+                "peak": "1998-07-17",
+                "trough": "1998-10-08",
+                "price_recovery": "1998-12-23",
+                "drawdown": 0.21143548187266437,
+                "entry": "1998-08-14",
+                "entry_delay": 20,
+                "entry_before_trough": true,
+                "calm": "1998-10-23",
+                "calm_delay": 11,
+                "price_recovery_delay": 53
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 2271,
+              "share_of_quiet_days": 0.006164685160722149,
+              "alarms_started": 11
+            }
+          },
+          "sim_real": {
+            "episodes": [
+              {
+                "peak": "1990-07-16",
+                "trough": "1990-10-11",
+                "price_recovery": "1991-02-11",
+                "drawdown": 0.23927224252098123,
+                "entry": "1990-08-23",
+                "entry_delay": 28,
+                "entry_before_trough": true,
+                "calm": "1990-11-21",
+                "calm_delay": 29,
+                "price_recovery_delay": 84,
+                "entry_delay_by_seed": [
+                  28,
+                  28,
+                  28,
+                  28,
+                  19
+                ],
+                "calm_delay_by_seed": [
+                  29,
+                  29,
+                  29,
+                  29,
+                  29
+                ]
+              },
+              {
+                "peak": "1998-07-17",
+                "trough": "1998-10-08",
+                "price_recovery": "1998-12-23",
+                "drawdown": 0.21143548187266437,
+                "entry": "1998-08-14",
+                "entry_delay": 20,
+                "entry_before_trough": true,
+                "calm": "1998-11-10",
+                "calm_delay": 23,
+                "price_recovery_delay": 53,
+                "entry_delay_by_seed": [
+                  20,
+                  20,
+                  20,
+                  20,
+                  20
+                ],
+                "calm_delay_by_seed": [
+                  23,
+                  21,
+                  21,
+                  23,
+                  23
+                ]
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 2271,
+              "share_of_quiet_days": 0.005284015852047556,
+              "alarms_started": 7,
+              "share_by_seed": [
+                0.006164685160722149,
+                0.004403346543372964,
+                0.006164685160722149,
+                0.005724350506384853,
+                0.0066050198150594455
+              ]
+            }
+          },
+          "untrained": {
+            "episodes": [
+              {
+                "peak": "1990-07-16",
+                "trough": "1990-10-11",
+                "price_recovery": "1991-02-11",
+                "drawdown": 0.23927224252098123,
+                "entry": "1990-08-10",
+                "entry_delay": 19,
+                "entry_before_trough": true,
+                "calm": "1990-10-30",
+                "calm_delay": 13,
+                "price_recovery_delay": 84,
+                "entry_delay_by_seed": [
+                  19,
+                  27,
+                  28,
+                  28,
+                  19
+                ],
+                "calm_delay_by_seed": [
+                  29,
+                  13,
+                  29,
+                  29,
+                  13
+                ]
+              },
+              {
+                "peak": "1998-07-17",
+                "trough": "1998-10-08",
+                "price_recovery": "1998-12-23",
+                "drawdown": 0.21143548187266437,
+                "entry": "1998-08-14",
+                "entry_delay": 20,
+                "entry_before_trough": true,
+                "calm": "1998-10-21",
+                "calm_delay": 9,
+                "price_recovery_delay": 53,
+                "entry_delay_by_seed": [
+                  20,
+                  20,
+                  20,
+                  20,
+                  12
+                ],
+                "calm_delay_by_seed": [
+                  9,
+                  11,
+                  9,
+                  9,
+                  9
+                ]
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 2271,
+              "share_of_quiet_days": 0.010568031704095112,
+              "alarms_started": 15,
+              "share_by_seed": [
+                0.009687362395420519,
+                0.009687362395420519,
+                0.010568031704095112,
+                0.009247027741083224,
+                0.011889035667107
+              ]
+            }
+          }
+        },
+        "forecast_error_by_phase": {
+          "other": {
+            "n_days": 2252,
+            "mse": {
+              "hmm": 0.37474478658767085,
+              "hmm+r1": 0.3749290230711458,
+              "hmm+r2": 0.3289206837161285,
+              "har": 0.36706071471207286,
+              "har+r1": 0.36151919483262784,
+              "har+r2": 0.3397996196266776
+            }
+          },
+          "decline": {
+            "n_days": 120,
+            "mse": {
+              "hmm": 1.3587376170180998,
+              "hmm+r1": 1.3766372918010004,
+              "hmm+r2": 1.1871730917497714,
+              "har": 1.0313755169377954,
+              "har+r1": 1.0174717564087652,
+              "har+r2": 1.0025665125174656
+            }
+          },
+          "recovery": {
+            "n_days": 137,
+            "mse": {
+              "hmm": 0.3737269092567146,
+              "hmm+r1": 0.38335869518195037,
+              "hmm+r2": 0.26280831572896035,
+              "har": 0.3274315107258575,
+              "har+r1": 0.34529296721898334,
+              "har+r2": 0.2659824664213058
+            }
+          }
+        }
+      },
+      "us_manufacturing": {
+        "timing": {
+          "hmm": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 2528,
+              "share_of_quiet_days": 0.00949367088607595,
+              "alarms_started": 10
+            }
+          },
+          "hmm_em": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 2528,
+              "share_of_quiet_days": 0.04588607594936709,
+              "alarms_started": 29
+            }
+          },
+          "hmm_refit": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 2528,
+              "share_of_quiet_days": 0.010284810126582278,
+              "alarms_started": 11
+            }
+          },
+          "sim_real": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 2528,
+              "share_of_quiet_days": 0.009098101265822785,
+              "alarms_started": 11,
+              "share_by_seed": [
+                0.011471518987341773,
+                0.009098101265822785,
+                0.009889240506329115,
+                0.008306962025316455,
+                0.009889240506329115
+              ]
+            }
+          },
+          "untrained": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 2528,
+              "share_of_quiet_days": 0.011867088607594937,
+              "alarms_started": 12,
+              "share_by_seed": [
+                0.011867088607594937,
+                0.011075949367088608,
+                0.012658227848101266,
+                0.0122626582278481,
+                0.012658227848101266
+              ]
+            }
+          }
+        },
+        "forecast_error_by_phase": {
+          "other": {
+            "n_days": 2509,
+            "mse": {
+              "hmm": 0.3115506582945949,
+              "hmm+r1": 0.30799838188590123,
+              "hmm+r2": 0.28732004750570966,
+              "har": 0.29547163549161554,
+              "har+r1": 0.28328903653937304,
+              "har+r2": 0.28561120523568906
+            }
+          },
+          "decline": {
+            "n_days": 0
+          },
+          "recovery": {
+            "n_days": 0
+          }
+        }
+      },
+      "us_hitec": {
+        "timing": {
+          "hmm": {
+            "episodes": [
+              {
+                "peak": "1990-06-04",
+                "trough": "1990-10-11",
+                "price_recovery": "1991-04-17",
+                "drawdown": 0.24846229771270834,
+                "entry": "1990-08-24",
+                "entry_delay": 58,
+                "entry_before_trough": true,
+                "calm": "1990-11-21",
+                "calm_delay": 29,
+                "price_recovery_delay": 129
+              },
+              {
+                "peak": "1998-07-20",
+                "trough": "1998-08-31",
+                "price_recovery": "1998-11-09",
+                "drawdown": 0.20815113466438617,
+                "entry": "1998-08-17",
+                "entry_delay": 20,
+                "entry_before_trough": true,
+                "calm": "1999-09-30",
+                "calm_delay": 273,
+                "price_recovery_delay": 49
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 2229,
+              "share_of_quiet_days": 0.11081202332884701,
+              "alarms_started": 51
+            }
+          },
+          "hmm_em": {
+            "episodes": [
+              {
+                "peak": "1990-06-04",
+                "trough": "1990-10-11",
+                "price_recovery": "1991-04-17",
+                "drawdown": 0.24846229771270834,
+                "entry": "1990-08-23",
+                "entry_delay": 57,
+                "entry_before_trough": true,
+                "calm": "1990-12-19",
+                "calm_delay": 48,
+                "price_recovery_delay": 129
+              },
+              {
+                "peak": "1998-07-20",
+                "trough": "1998-08-31",
+                "price_recovery": "1998-11-09",
+                "drawdown": 0.20815113466438617,
+                "entry": "1998-08-14",
+                "entry_delay": 19,
+                "entry_before_trough": true,
+                "calm": null,
+                "calm_delay": null,
+                "price_recovery_delay": 49
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 2229,
+              "share_of_quiet_days": 0.24315836698070883,
+              "alarms_started": 41
+            }
+          },
+          "hmm_refit": {
+            "episodes": [
+              {
+                "peak": "1990-06-04",
+                "trough": "1990-10-11",
+                "price_recovery": "1991-04-17",
+                "drawdown": 0.24846229771270834,
+                "entry": "1990-08-24",
+                "entry_delay": 58,
+                "entry_before_trough": true,
+                "calm": "1990-11-21",
+                "calm_delay": 29,
+                "price_recovery_delay": 129
+              },
+              {
+                "peak": "1998-07-20",
+                "trough": "1998-08-31",
+                "price_recovery": "1998-11-09",
+                "drawdown": 0.20815113466438617,
+                "entry": "1998-08-17",
+                "entry_delay": 20,
+                "entry_before_trough": true,
+                "calm": "1999-09-30",
+                "calm_delay": 273,
+                "price_recovery_delay": 49
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 2229,
+              "share_of_quiet_days": 0.10677433826828174,
+              "alarms_started": 51
+            }
+          },
+          "sim_real": {
+            "episodes": [
+              {
+                "peak": "1990-06-04",
+                "trough": "1990-10-11",
+                "price_recovery": "1991-04-17",
+                "drawdown": 0.24846229771270834,
+                "entry": "1990-08-23",
+                "entry_delay": 57,
+                "entry_before_trough": true,
+                "calm": "1990-11-21",
+                "calm_delay": 29,
+                "price_recovery_delay": 129,
+                "entry_delay_by_seed": [
+                  57,
+                  57,
+                  57,
+                  57,
+                  57
+                ],
+                "calm_delay_by_seed": [
+                  29,
+                  27,
+                  29,
+                  29,
+                  27
+                ]
+              },
+              {
+                "peak": "1998-07-20",
+                "trough": "1998-08-31",
+                "price_recovery": "1998-11-09",
+                "drawdown": 0.20815113466438617,
+                "entry": "1998-08-18",
+                "entry_delay": 21,
+                "entry_before_trough": true,
+                "calm": "1999-10-19",
+                "calm_delay": 286,
+                "price_recovery_delay": 49,
+                "entry_delay_by_seed": [
+                  20,
+                  19,
+                  21,
+                  31,
+                  20
+                ],
+                "calm_delay_by_seed": [
+                  286,
+                  286,
+                  271,
+                  288,
+                  null
+                ]
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 2229,
+              "share_of_quiet_days": 0.10004486316733961,
+              "alarms_started": 50,
+              "share_by_seed": [
+                0.10139075818752805,
+                0.10453117990130104,
+                0.10542844324809332,
+                0.09510991475998205,
+                0.09959623149394348
+              ]
+            }
+          },
+          "untrained": {
+            "episodes": [
+              {
+                "peak": "1990-06-04",
+                "trough": "1990-10-11",
+                "price_recovery": "1991-04-17",
+                "drawdown": 0.24846229771270834,
+                "entry": "1990-08-23",
+                "entry_delay": 57,
+                "entry_before_trough": true,
+                "calm": "1990-11-19",
+                "calm_delay": 27,
+                "price_recovery_delay": 129,
+                "entry_delay_by_seed": [
+                  58,
+                  57,
+                  57,
+                  57,
+                  57
+                ],
+                "calm_delay_by_seed": [
+                  29,
+                  26,
+                  27,
+                  26,
+                  27
+                ]
+              },
+              {
+                "peak": "1998-07-20",
+                "trough": "1998-08-31",
+                "price_recovery": "1998-11-09",
+                "drawdown": 0.20815113466438617,
+                "entry": "1998-08-14",
+                "entry_delay": 19,
+                "entry_before_trough": true,
+                "calm": "1998-10-23",
+                "calm_delay": 38,
+                "price_recovery_delay": 49,
+                "entry_delay_by_seed": [
+                  19,
+                  19,
+                  19,
+                  20,
+                  19
+                ],
+                "calm_delay_by_seed": [
+                  38,
+                  38,
+                  38,
+                  38,
+                  38
+                ]
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 2229,
+              "share_of_quiet_days": 0.07222969941677883,
+              "alarms_started": 50,
+              "share_by_seed": [
+                0.07357559443696725,
+                0.07178106774338268,
+                0.07357559443696725,
+                0.0740242261103634,
+                0.0708838043965904
+              ]
+            }
+          }
+        },
+        "forecast_error_by_phase": {
+          "other": {
+            "n_days": 2210,
+            "mse": {
+              "hmm": 0.3464797495905543,
+              "hmm+r1": 0.3496490185811612,
+              "hmm+r2": 0.2619999891026455,
+              "har": 0.27219808758853525,
+              "har+r1": 0.2728321274927671,
+              "har+r2": 0.24733521945727688
+            }
+          },
+          "decline": {
+            "n_days": 121,
+            "mse": {
+              "hmm": 1.285840591824081,
+              "hmm+r1": 1.3041504001531532,
+              "hmm+r2": 1.0753413582935227,
+              "har": 0.8316898769334968,
+              "har+r1": 0.8650921392534808,
+              "har+r2": 0.832347974484785
+            }
+          },
+          "recovery": {
+            "n_days": 178,
+            "mse": {
+              "hmm": 0.3150825053845589,
+              "hmm+r1": 0.33749524838375394,
+              "hmm+r2": 0.2869890447651822,
+              "har": 0.2531913924003747,
+              "har+r1": 0.2564276638797776,
+              "har+r2": 0.2306890870721508
+            }
+          }
+        }
+      },
+      "us_health": {
+        "timing": {
+          "hmm": {
+            "episodes": [
+              {
+                "peak": "1992-01-09",
+                "trough": "1993-08-13",
+                "price_recovery": "1995-06-19",
+                "drawdown": 0.34734969521093495,
+                "entry": "1992-04-20",
+                "entry_delay": 70,
+                "entry_before_trough": true,
+                "calm": "1993-08-13",
+                "calm_delay": 0,
+                "price_recovery_delay": 466
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 1658,
+              "share_of_quiet_days": 0.08383594692400483,
+              "alarms_started": 36
+            }
+          },
+          "hmm_em": {
+            "episodes": [
+              {
+                "peak": "1992-01-09",
+                "trough": "1993-08-13",
+                "price_recovery": "1995-06-19",
+                "drawdown": 0.34734969521093495,
+                "entry": "1992-01-20",
+                "entry_delay": 7,
+                "entry_before_trough": true,
+                "calm": "1993-10-01",
+                "calm_delay": 34,
+                "price_recovery_delay": 466
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 1658,
+              "share_of_quiet_days": 0.5874547647768396,
+              "alarms_started": 76
+            }
+          },
+          "hmm_refit": {
+            "episodes": [
+              {
+                "peak": "1992-01-09",
+                "trough": "1993-08-13",
+                "price_recovery": "1995-06-19",
+                "drawdown": 0.34734969521093495,
+                "entry": "1992-04-20",
+                "entry_delay": 70,
+                "entry_before_trough": true,
+                "calm": "1993-08-13",
+                "calm_delay": 0,
+                "price_recovery_delay": 466
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 1658,
+              "share_of_quiet_days": 0.0735826296743064,
+              "alarms_started": 37
+            }
+          },
+          "sim_real": {
+            "episodes": [
+              {
+                "peak": "1992-01-09",
+                "trough": "1993-08-13",
+                "price_recovery": "1995-06-19",
+                "drawdown": 0.34734969521093495,
+                "entry": "1992-04-16",
+                "entry_delay": 69,
+                "entry_before_trough": true,
+                "calm": "1993-08-13",
+                "calm_delay": 0,
+                "price_recovery_delay": 466,
+                "entry_delay_by_seed": [
+                  69,
+                  70,
+                  70,
+                  69,
+                  70
+                ],
+                "calm_delay_by_seed": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 1658,
+              "share_of_quiet_days": 0.06634499396863691,
+              "alarms_started": 34,
+              "share_by_seed": [
+                0.06513872135102533,
+                0.06513872135102533,
+                0.06393244873341375,
+                0.06996381182147166,
+                0.0669481302774427
+              ]
+            }
+          },
+          "untrained": {
+            "episodes": [
+              {
+                "peak": "1992-01-09",
+                "trough": "1993-08-13",
+                "price_recovery": "1995-06-19",
+                "drawdown": 0.34734969521093495,
+                "entry": "1992-04-16",
+                "entry_delay": 69,
+                "entry_before_trough": true,
+                "calm": "1993-08-13",
+                "calm_delay": 0,
+                "price_recovery_delay": 466,
+                "entry_delay_by_seed": [
+                  69,
+                  68,
+                  68,
+                  15,
+                  68
+                ],
+                "calm_delay_by_seed": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ]
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 1658,
+              "share_of_quiet_days": 0.06031363088057901,
+              "alarms_started": 30,
+              "share_by_seed": [
+                0.05910735826296743,
+                0.0609167671893848,
+                0.062123039806996384,
+                0.05790108564535585,
+                0.05850422195416164
+              ]
+            }
+          }
+        },
+        "forecast_error_by_phase": {
+          "other": {
+            "n_days": 1639,
+            "mse": {
+              "hmm": 0.8126317142101038,
+              "hmm+r1": 0.8106736635325001,
+              "hmm+r2": 0.49510987713134647,
+              "har": 0.45456903589696146,
+              "har+r1": 0.4773748732295921,
+              "har+r2": 0.40561190451025897
+            }
+          },
+          "decline": {
+            "n_days": 404,
+            "mse": {
+              "hmm": 0.7678606436698296,
+              "hmm+r1": 0.7736905836554724,
+              "hmm+r2": 0.48174136085970043,
+              "har": 0.4722644530482532,
+              "har+r1": 0.4942099572224916,
+              "har+r2": 0.427962278152903
+            }
+          },
+          "recovery": {
+            "n_days": 466,
+            "mse": {
+              "hmm": 0.2781197054055745,
+              "hmm+r1": 0.2682823551347632,
+              "hmm+r2": 0.21619029437778772,
+              "har": 0.25978755812839105,
+              "har+r1": 0.2406930494131725,
+              "har+r2": 0.24474589685762607
+            }
+          }
+        }
+      },
+      "us_other": {
+        "timing": {
+          "hmm": {
+            "episodes": [
+              {
+                "peak": "1998-07-14",
+                "trough": "1998-10-08",
+                "price_recovery": "1999-04-22",
+                "drawdown": 0.33278582417936886,
+                "entry": "1998-08-18",
+                "entry_delay": 25,
+                "entry_before_trough": true,
+                "calm": "1998-11-18",
+                "calm_delay": 29,
+                "price_recovery_delay": 134
+              },
+              {
+                "peak": "1999-05-13",
+                "trough": "1999-10-15",
+                "price_recovery": null,
+                "drawdown": 0.2088930332495057,
+                "entry": null,
+                "entry_delay": null,
+                "entry_before_trough": false,
+                "calm": null,
+                "calm_delay": null,
+                "price_recovery_delay": null
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 1670,
+              "share_of_quiet_days": 0.0017964071856287425,
+              "alarms_started": 2
+            }
+          },
+          "hmm_em": {
+            "episodes": [
+              {
+                "peak": "1998-07-14",
+                "trough": "1998-10-08",
+                "price_recovery": "1999-04-22",
+                "drawdown": 0.33278582417936886,
+                "entry": "1998-08-04",
+                "entry_delay": 15,
+                "entry_before_trough": true,
+                "calm": "1999-07-02",
+                "calm_delay": 184,
+                "price_recovery_delay": 134
+              },
+              {
+                "peak": "1999-05-13",
+                "trough": "1999-10-15",
+                "price_recovery": null,
+                "drawdown": 0.2088930332495057,
+                "entry": "1999-05-27",
+                "entry_delay": 10,
+                "entry_before_trough": true,
+                "calm": null,
+                "calm_delay": null,
+                "price_recovery_delay": null
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 1670,
+              "share_of_quiet_days": 0.017365269461077845,
+              "alarms_started": 8
+            }
+          },
+          "hmm_refit": {
+            "episodes": [
+              {
+                "peak": "1998-07-14",
+                "trough": "1998-10-08",
+                "price_recovery": "1999-04-22",
+                "drawdown": 0.33278582417936886,
+                "entry": "1998-08-18",
+                "entry_delay": 25,
+                "entry_before_trough": true,
+                "calm": "1998-11-18",
+                "calm_delay": 29,
+                "price_recovery_delay": 134
+              },
+              {
+                "peak": "1999-05-13",
+                "trough": "1999-10-15",
+                "price_recovery": null,
+                "drawdown": 0.2088930332495057,
+                "entry": null,
+                "entry_delay": null,
+                "entry_before_trough": false,
+                "calm": null,
+                "calm_delay": null,
+                "price_recovery_delay": null
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 1670,
+              "share_of_quiet_days": 0.0017964071856287425,
+              "alarms_started": 2
+            }
+          },
+          "sim_real": {
+            "episodes": [
+              {
+                "peak": "1998-07-14",
+                "trough": "1998-10-08",
+                "price_recovery": "1999-04-22",
+                "drawdown": 0.33278582417936886,
+                "entry": "1998-08-17",
+                "entry_delay": 24,
+                "entry_before_trough": true,
+                "calm": "1998-11-18",
+                "calm_delay": 29,
+                "price_recovery_delay": 134,
+                "entry_delay_by_seed": [
+                  24,
+                  24,
+                  24,
+                  24,
+                  24
+                ],
+                "calm_delay_by_seed": [
+                  29,
+                  29,
+                  29,
+                  29,
+                  29
+                ]
+              },
+              {
+                "peak": "1999-05-13",
+                "trough": "1999-10-15",
+                "price_recovery": null,
+                "drawdown": 0.2088930332495057,
+                "entry": null,
+                "entry_delay": null,
+                "entry_before_trough": false,
+                "calm": null,
+                "calm_delay": null,
+                "price_recovery_delay": null,
+                "entry_delay_by_seed": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ],
+                "calm_delay_by_seed": [
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 1670,
+              "share_of_quiet_days": 0.0011976047904191617,
+              "alarms_started": 2,
+              "share_by_seed": [
+                0.0011976047904191617,
+                0.0011976047904191617,
+                0.0017964071856287425,
+                0.0011976047904191617,
+                0.0023952095808383233
+              ]
+            }
+          },
+          "untrained": {
+            "episodes": [
+              {
+                "peak": "1998-07-14",
+                "trough": "1998-10-08",
+                "price_recovery": "1999-04-22",
+                "drawdown": 0.33278582417936886,
+                "entry": "1998-08-17",
+                "entry_delay": 24,
+                "entry_before_trough": true,
+                "calm": "1998-11-12",
+                "calm_delay": 25,
+                "price_recovery_delay": 134,
+                "entry_delay_by_seed": [
+                  24,
+                  24,
+                  24,
+                  24,
+                  23
+                ],
+                "calm_delay_by_seed": [
+                  25,
+                  25,
+                  12,
+                  25,
+                  25
+                ]
+              },
+              {
+                "peak": "1999-05-13",
+                "trough": "1999-10-15",
+                "price_recovery": null,
+                "drawdown": 0.2088930332495057,
+                "entry": "1999-10-20",
+                "entry_delay": 111,
+                "entry_before_trough": false,
+                "calm": "1999-10-21",
+                "calm_delay": 4,
+                "price_recovery_delay": null,
+                "entry_delay_by_seed": [
+                  12,
+                  111,
+                  111,
+                  111,
+                  111
+                ],
+                "calm_delay_by_seed": [
+                  0,
+                  4,
+                  4,
+                  4,
+                  4
+                ]
+              }
+            ],
+            "false_alarms": {
+              "quiet_days": 1670,
+              "share_of_quiet_days": 0.003592814371257485,
+              "alarms_started": 3,
+              "share_by_seed": [
+                0.0029940119760479044,
+                0.003592814371257485,
+                0.003592814371257485,
+                0.003592814371257485,
+                0.003592814371257485
+              ]
+            }
+          }
+        },
+        "forecast_error_by_phase": {
+          "other": {
+            "n_days": 1670,
+            "mse": {
+              "hmm": 0.3439178584952739,
+              "hmm+r1": 0.33686235808705145,
+              "hmm+r2": 0.28902689614544547,
+              "har": 0.34019896763547997,
+              "har+r1": 0.3198460409626734,
+              "har+r2": 0.3192133962743049
+            }
+          },
+          "decline": {
+            "n_days": 372,
+            "mse": {
+              "hmm": 0.8263584747145335,
+              "hmm+r1": 0.8204798149341282,
+              "hmm+r2": 0.5276079105908722,
+              "har": 0.47344791467867353,
+              "har+r1": 0.49810359881905475,
+              "har+r2": 0.446197869046194
+            }
+          },
+          "recovery": {
+            "n_days": 467,
+            "mse": {
+              "hmm": 0.46487101206161796,
+              "hmm+r1": 0.4586352434690342,
+              "hmm+r2": 0.23039838293337317,
+              "har": 0.2646095688307185,
+              "har+r1": 0.27108067332703645,
+              "har+r2": 0.23440919638337393
+            }
+          }
+        }
+      },
+      "gold_miners": {
+        "timing": {
+          "hmm": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 0,
+              "share_of_quiet_days": null,
+              "alarms_started": 0
+            }
+          },
+          "hmm_em": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 0,
+              "share_of_quiet_days": null,
+              "alarms_started": 0
+            }
+          },
+          "hmm_refit": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 0,
+              "share_of_quiet_days": null,
+              "alarms_started": 0
+            }
+          },
+          "sim_real": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 0,
+              "share_of_quiet_days": null,
+              "alarms_started": 0,
+              "share_by_seed": [
+                null,
+                null,
+                null,
+                null,
+                null
+              ]
+            }
+          },
+          "untrained": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 0,
+              "share_of_quiet_days": null,
+              "alarms_started": 0,
+              "share_by_seed": [
+                null,
+                null,
+                null,
+                null,
+                null
+              ]
+            }
+          }
+        },
+        "forecast_error_by_phase": {
+          "other": {
+            "n_days": 0
+          },
+          "decline": {
+            "n_days": 2192,
+            "mse": {
+              "hmm": 0.523398869824225,
+              "hmm+r1": 0.5228410789835584,
+              "hmm+r2": 0.42222057103731947,
+              "har": 0.458273522070829,
+              "har+r1": 0.4545498654296171,
+              "har+r2": 0.41127492884767863
+            }
+          },
+          "recovery": {
+            "n_days": 317,
+            "mse": {
+              "hmm": 1.4132908889891753,
+              "hmm+r1": 1.5224756661069017,
+              "hmm+r2": 1.0494220123128866,
+              "har": 0.763212059777703,
+              "har+r1": 0.7648884275578994,
+              "har+r2": 0.7614592432216803
+            }
+          }
+        }
+      },
+      "us_treasury_10y": {
+        "timing": {
+          "hmm": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 2503,
+              "share_of_quiet_days": 0.31442269276867757,
+              "alarms_started": 169
+            }
+          },
+          "hmm_em": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 2503,
+              "share_of_quiet_days": 0.7750699161006792,
+              "alarms_started": 97
+            }
+          },
+          "hmm_refit": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 2503,
+              "share_of_quiet_days": 0.16939672393128247,
+              "alarms_started": 103
+            }
+          },
+          "sim_real": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 2503,
+              "share_of_quiet_days": 0.2964442668797443,
+              "alarms_started": 175,
+              "share_by_seed": [
+                0.31402317219336795,
+                0.2908509788254095,
+                0.29244906112664804,
+                0.2912504994007191,
+                0.29284858170195766
+              ]
+            }
+          },
+          "untrained": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 2503,
+              "share_of_quiet_days": 0.3008389932081502,
+              "alarms_started": 226,
+              "share_by_seed": [
+                0.3004394726328406,
+                0.30523371953655615,
+                0.306432281262485,
+                0.3060327606871754,
+                0.3020375549340791
+              ]
+            }
+          }
+        },
+        "forecast_error_by_phase": {
+          "other": {
+            "n_days": 2484,
+            "mse": {
+              "hmm": 0.22023926144933556,
+              "hmm+r1": 0.2074695191576305,
+              "hmm+r2": 0.18384149786064322,
+              "har": 0.1355430317553713,
+              "har+r1": 0.13062205337644475,
+              "har+r2": 0.12572407606940267
+            }
+          },
+          "decline": {
+            "n_days": 0
+          },
+          "recovery": {
+            "n_days": 0
+          }
+        }
+      },
+      "gold": {
+        "timing": {
+          "hmm": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 0,
+              "share_of_quiet_days": null,
+              "alarms_started": 0
+            }
+          },
+          "hmm_em": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 0,
+              "share_of_quiet_days": null,
+              "alarms_started": 0
+            }
+          },
+          "hmm_refit": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 0,
+              "share_of_quiet_days": null,
+              "alarms_started": 0
+            }
+          },
+          "sim_real": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 0,
+              "share_of_quiet_days": null,
+              "alarms_started": 0,
+              "share_by_seed": [
+                null,
+                null,
+                null,
+                null,
+                null
+              ]
+            }
+          },
+          "untrained": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 0,
+              "share_of_quiet_days": null,
+              "alarms_started": 0,
+              "share_by_seed": [
+                null,
+                null,
+                null,
+                null,
+                null
+              ]
+            }
+          }
+        },
+        "forecast_error_by_phase": {
+          "other": {
+            "n_days": 0
+          },
+          "decline": {
+            "n_days": 2416,
+            "mse": {
+              "hmm": 1.0265572798829463,
+              "hmm+r1": 0.9254966627988972,
+              "hmm+r2": 0.4865739871898714,
+              "har": 0.5611544065250925,
+              "har+r1": 0.5361944426456509,
+              "har+r2": 0.48460736033264507
+            }
+          },
+          "recovery": {
+            "n_days": 94,
+            "mse": {
+              "hmm": 1.2753675851676243,
+              "hmm+r1": 1.2650824718778986,
+              "hmm+r2": 1.720675719801159,
+              "har": 1.7756846714217698,
+              "har+r1": 1.7147429358763557,
+              "har+r2": 1.894331305457948
+            }
+          }
+        }
+      },
+      "us_dollar": {
+        "timing": {
+          "hmm": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 0,
+              "share_of_quiet_days": null,
+              "alarms_started": 0
+            }
+          },
+          "hmm_em": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 0,
+              "share_of_quiet_days": null,
+              "alarms_started": 0
+            }
+          },
+          "hmm_refit": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 0,
+              "share_of_quiet_days": null,
+              "alarms_started": 0
+            }
+          },
+          "sim_real": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 0,
+              "share_of_quiet_days": null,
+              "alarms_started": 0,
+              "share_by_seed": [
+                null,
+                null,
+                null,
+                null,
+                null
+              ]
+            }
+          },
+          "untrained": {
+            "episodes": [],
+            "false_alarms": {
+              "quiet_days": 0,
+              "share_of_quiet_days": null,
+              "alarms_started": 0,
+              "share_by_seed": [
+                null,
+                null,
+                null,
+                null,
+                null
+              ]
+            }
+          }
+        },
+        "forecast_error_by_phase": {
+          "other": {
+            "n_days": 0
+          },
+          "decline": {
+            "n_days": 1334,
+            "mse": {
+              "hmm": 0.34715936271553927,
+              "hmm+r1": 0.33417922401334615,
+              "hmm+r2": 0.277158783797948,
+              "har": 0.29989163294443205,
+              "har+r1": 0.29114223301096903,
+              "har+r2": 0.25978526186744344
+            }
+          },
+          "recovery": {
+            "n_days": 1171,
+            "mse": {
+              "hmm": 0.43547880897577157,
+              "hmm+r1": 0.41397554910056267,
+              "hmm+r2": 0.3847940228947729,
+              "har": 0.36461900617188947,
+              "har+r1": 0.36611738864680926,
+              "har+r2": 0.3550442255858075
+            }
+          }
+        }
+      }
+    }
+  }
+}

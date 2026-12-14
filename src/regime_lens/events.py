@@ -73,7 +73,8 @@ def describe(
     """Entry and exit timing for episodes peaking on a scored day, and false alarms elsewhere.
 
     Delays are in trading days: entry from the peak, calm and price recovery from the trough.
-    An entry delay of 0 means the belief was already above one half at the peak.
+    An entry delay of 0 means the belief was already above one half at the peak. Calm is None if
+    the belief never entered, or never settled within the loaded days.
     """
 
     def day(i):
@@ -86,7 +87,9 @@ def describe(
     for e in episodes:
         if not scored[e.peak]:
             continue
-        entry, calm = entry_day(belief, e), exit_day(belief, e)
+        entry = entry_day(belief, e)
+        # A belief that never entered the crisis regime cannot leave it.
+        calm = None if entry is None else exit_day(belief, e)
         rows.append(
             {
                 "peak": day(e.peak),

@@ -47,7 +47,7 @@ def test_missing_entry_exit_and_unscored_peaks(market):
     e = [Episode(49, 59, None, 0.3)]
     never = describe(dates, np.zeros(n), e, np.ones(n, bool))["episodes"][0]
     always = describe(dates, np.ones(n), e, np.ones(n, bool))["episodes"][0]
-    assert never["entry"] is None and not never["entry_before_trough"]
+    assert never["entry"] is None and not never["entry_before_trough"] and never["calm"] is None
     assert always["entry_delay"] == 0 and always["calm"] is None
     assert describe(dates, np.ones(n), e, np.zeros(n, bool))["episodes"] == []
 

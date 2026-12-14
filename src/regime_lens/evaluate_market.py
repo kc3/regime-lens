@@ -358,6 +358,7 @@ def summarize_market(main: str | Path, other: str | Path, period: str, out: str 
         "headline": a["headline"],
         "secondary": secondary_verdicts(family),
         "nll": {k: {**v, "p_holm": adjusted[k]} for k, v in nll.items()},
+        "by_source": a["by_source"],
         "events": {"main": a["events"], "other_architecture": b["events"]},
     }
     out = Path(out)
@@ -381,6 +382,36 @@ def mean_loss(data: dict, forecasts: dict, names: list[str], period: str) -> flo
     dates = [data[n].series.dates[data[n].days[period]] for n in names]
     loss = [(data[n].target - forecasts[n])[data[n].days[period]] ** 2 for n in names]
     return float(F.by_date(dates, loss, [data[n].series.group for n in names])[1].mean())
+
+
+def by_source(data: dict, readouts: dict, period: str, ec: dict, cache: dict) -> dict:
+    """Headline comparisons on each part of a series whose data source changes within ``period``
+    (descriptive): a result that holds in only one part may reflect the source."""
+    out = {}
+    for n in trained_names(data):
+        d = data[n]
+        source = d.series.source
+        if source is None:
+            continue
+        parts = [v for v in np.unique(source) if (d.days[period] & (source == v)).any()]
+        if len(parts) < 2:
+            continue
+        for v in parts:
+            key = f"{period}/source{v}"
+            d.days[key] = d.days[period] & (source == v)
+            for b in ec["baselines"]:
+                out[f"{n}/source{v}/{b}"] = compare(
+                    data,
+                    readouts["sim_real"],
+                    (b,),
+                    (b, "r1"),
+                    [n],
+                    key,
+                    ec,
+                    control=readouts["untrained"],
+                    cache=cache,
+                )
+    return out
 
 
 def event_study(data: dict, readouts: dict, period: str, ec: dict) -> tuple[dict, dict]:
@@ -577,6 +608,7 @@ def evaluate(config: str | Path, period: str = "val", overrides: dict | None = N
         "headline": headline(tests),
         "volatility_tests": tests,
         "secondary": secondary,
+        "by_source": by_source(data, readouts, period, ec, cache),
         "events": episodes,
     }  # fmt: skip
     out = root / f"evaluation_{period}.json"
