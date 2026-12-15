@@ -210,7 +210,19 @@ regime-lens/
 | Probe succeeds trivially (n-gram structure) | Markov-order controls and the causal test are required, not optional |
 | Scope creep into LLM-scale probing | Fenced off as a stretch goal (§9) |
 
-## 9. Stretch goals
+## 9. Future work and stretch goals
+
+**Following Phase 2.** The regime readout was fitted to imitate the HMM, so it could at best match it; the network's own next-token distribution carried more volatility information. Options, in no order:
+
+1. **Next-token readout, ensembled.** Use the variance implied by the next-token distribution, averaged over seeds before scoring. Phase 2 averaged losses over seeds; the loss of an averaged forecast is never larger than the average loss.
+2. **Train for the forecast target.** Add auxiliary heads for realized volatility over 1, 5 and 20 days, since next-day prediction and 20-day volatility are different objectives.
+3. **Richer inputs.** Return magnitudes alongside (or instead of) 7 quantile bins, which merge moderate and extreme moves, and same-day moves of other markets. Phase 2 forecasts were weakest in US declines.
+4. **More series and walk-forward training.** Train on more markets and refit over time. The yearly refitted HMM did slightly worse than the fixed one, so the benefit is uncertain.
+5. **Learned regimes.** Force the next-token prediction through a small set of learned states, so the network defines its own regimes instead of being probed for the HMM's. This revisits H4 without the imitation ceiling.
+
+Any of these must be developed without the 2000–2026 data, which the Phase 2 test has used. Confirmation needs series not used so far, with the analysis fixed in advance, or data after 2026-10-30. A stronger baseline is also needed: recent volatility and GARCH combined, as well as an untrained network.
+
+**Stretch goals.**
 
 - **LLM in-context version:** prompt an open model (e.g. Gemma or Llama) with tokenized return sequences and probe for the regime posterior, following Balcells et al. 2026 and Dai et al. 2025.
 - **Factored processes:** a volatility regime × trend regime product process, to test whether the model learns orthogonal subspaces (Shai et al. 2026).

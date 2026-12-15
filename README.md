@@ -325,6 +325,11 @@ Metrics: [`report/phase2/`](report/phase2/) (test, validation and power), with d
 and fitted HMMs in [`report/phase2_baselines/`](report/phase2_baselines/). Prices and returns are
 not redistributed.
 
+## Future work
+
+Options suggested by the Phase 2 results, including networks that learn their own regimes, are in
+[`docs/DESIGN.md`](docs/DESIGN.md) §9.
+
 ## Method
 
 - **Ground truth.** Belief states come from the exact forward filter of the generating HMM.
